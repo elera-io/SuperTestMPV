@@ -136,6 +136,25 @@
           <div id="queueList" class="list"></div>
         </div>
       </section>
+
+      <div class="modal hidden" id="scenarioModal" aria-hidden="true">
+        <div class="modal-backdrop" data-action="close"></div>
+        <div class="modal-card">
+          <div class="modal-header">
+            <div>
+              <h2 id="scenarioModalTitle">Detalhes do cenário</h2>
+              <p class="hint">Personalize os valores que serão inseridos em campos de input.</p>
+            </div>
+            <button id="scenarioModalClose">Fechar</button>
+          </div>
+          <div class="modal-body">
+            <div id="scenarioInputsList" class="list"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="scenarioInputsSave" class="primary">Salvar alterações</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script src="/app.js"></script>

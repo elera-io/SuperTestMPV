@@ -20,6 +20,11 @@ const replayUrlInput = document.getElementById('replayUrl');
 const queueRunBtn = document.getElementById('queueRunBtn');
 const queuePauseBtn = document.getElementById('queuePauseBtn');
 const queueResumeBtn = document.getElementById('queueResumeBtn');
+const scenarioModal = document.getElementById('scenarioModal');
+const scenarioModalTitle = document.getElementById('scenarioModalTitle');
+const scenarioModalClose = document.getElementById('scenarioModalClose');
+const scenarioInputsList = document.getElementById('scenarioInputsList');
+const scenarioInputsSave = document.getElementById('scenarioInputsSave');
 
 const urlInput = document.getElementById('urlInput');
 const scenarioNameInput = document.getElementById('scenarioName');
@@ -37,6 +42,17 @@ const state = {
   lastRecording: null,
   lastKey: '',
   extendScenario: null,
+};
+
+let currentScenarioDetails = null;
+
+const escapeHtml = (value) => {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 };
 
 const formatDuration = (ms) => {
@@ -114,6 +130,85 @@ const updateButtons = () => {
   }
 };
 
+const formatSelectorLabel = (event) => {
+  return event.selector || (Array.isArray(event.selectors) && event.selectors.length ? event.selectors[0] : '') || '';
+};
+
+const hasCustomValue = (event) => Object.prototype.hasOwnProperty.call(event, 'customValue');
+
+const renderScenarioInputs = (scenario) => {
+  if (!scenarioInputsList) return;
+  scenarioInputsList.innerHTML = '';
+  const inputEvents = scenario.events
+    .map((event, index) => ({ event, index }))
+    .filter(
+      ({ event }) =>
+        (event.type === 'input' || event.type === 'change') &&
+        typeof event.value === 'string'
+    );
+
+  if (!inputEvents.length) {
+    const empty = document.createElement('div');
+    empty.className = 'list-item';
+    empty.textContent = 'Nenhum input com valor encontrado neste cenário.';
+    scenarioInputsList.appendChild(empty);
+    return;
+  }
+
+  inputEvents.forEach(({ event, index }) => {
+    const item = document.createElement('div');
+    item.className = 'list-item input-detail';
+    item.dataset.index = String(index);
+    const label = formatSelectorLabel(event);
+    const original = event.value ?? '';
+    const custom = hasCustomValue(event) ? event.customValue ?? '' : '';
+    const useOriginal = !hasCustomValue(event);
+
+    item.innerHTML = `
+      <div class="title">Campo ${index + 1}</div>
+      <div class="field-row">
+        <div class="meta">Selector: <span class="mono">${escapeHtml(label || '—')}</span></div>
+        <div class="meta">Original: ${escapeHtml(String(original).slice(0, 120))}</div>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" data-role="use-original" ${useOriginal ? 'checked' : ''} />
+        Usar valor original
+      </label>
+      <input type="text" data-role="custom-value" value="${escapeHtml(custom)}" ${
+        useOriginal ? 'disabled' : ''
+      } />
+    `;
+
+    const inputEl = item.querySelector('[data-role="custom-value"]');
+    if (inputEl && useOriginal) {
+      inputEl.value = original;
+    }
+
+    scenarioInputsList.appendChild(item);
+  });
+};
+
+const openScenarioDetails = async (id) => {
+  if (!scenarioModal) return;
+  const response = await apiRequest(`/api/scenarios/${id}`);
+  const scenario = await response.json();
+  currentScenarioDetails = scenario;
+  if (scenarioModalTitle) {
+    scenarioModalTitle.textContent = `Detalhes do cenário: ${scenario.name}`;
+  }
+  renderScenarioInputs(scenario);
+  scenarioModal.classList.remove('hidden');
+  scenarioModal.setAttribute('aria-hidden', 'false');
+};
+
+const closeScenarioDetails = () => {
+  if (!scenarioModal) return;
+  scenarioModal.classList.add('hidden');
+  scenarioModal.setAttribute('aria-hidden', 'true');
+  currentScenarioDetails = null;
+  if (scenarioInputsList) scenarioInputsList.innerHTML = '';
+};
+
 const renderEvents = () => {
   eventsList.innerHTML = '';
   if (!state.events.length) {
@@ -163,6 +258,7 @@ const renderSavedScenarios = () => {
         <button data-action="extend" data-id="${scenario.id}" ${extendDisabled ? 'disabled' : ''}>
           ${extendLabel}
         </button>
+        <button data-action="details" data-id="${scenario.id}">Detalhes</button>
         <button data-action="rename" data-id="${scenario.id}">Renomear</button>
         <button data-action="delete" data-id="${scenario.id}">Remover</button>
       </div>
@@ -426,6 +522,10 @@ savedScenariosList.addEventListener('click', async (event) => {
     }
   }
 
+  if (action === 'details') {
+    await openScenarioDetails(id);
+  }
+
   if (action === 'rename') {
     const current = state.savedScenarios.find((item) => item.id === id);
     const name = window.prompt('Novo nome do cenário:', current ? current.name : '');
@@ -459,6 +559,61 @@ queueList.addEventListener('click', async (event) => {
     await apiRequest(`/api/queue/${id}`, { method: 'DELETE' });
   }
 });
+
+if (scenarioInputsList) {
+  scenarioInputsList.addEventListener('change', (event) => {
+    const checkbox = event.target.closest('[data-role="use-original"]');
+    if (!checkbox) return;
+    const row = checkbox.closest('.input-detail');
+    if (!row) return;
+    const input = row.querySelector('[data-role="custom-value"]');
+    if (!input) return;
+    input.disabled = checkbox.checked;
+    if (checkbox.checked) {
+      const index = Number(row.dataset.index);
+      const source = currentScenarioDetails?.events?.[index];
+      if (source && typeof source.value === 'string') {
+        input.value = source.value;
+      }
+    }
+  });
+}
+
+if (scenarioInputsSave) {
+  scenarioInputsSave.addEventListener('click', async () => {
+    if (!currentScenarioDetails) return;
+    const rows = scenarioInputsList ? scenarioInputsList.querySelectorAll('.input-detail') : [];
+    const updates = [];
+    rows.forEach((row) => {
+      const index = Number(row.dataset.index);
+      if (!Number.isInteger(index)) return;
+      const useOriginal = row.querySelector('[data-role="use-original"]')?.checked;
+      const input = row.querySelector('[data-role="custom-value"]');
+      const customValue = input ? input.value : '';
+      updates.push({
+        index,
+        customValue: useOriginal ? null : customValue,
+      });
+    });
+
+    await apiRequest(`/api/scenarios/${currentScenarioDetails.id}/inputs`, {
+      method: 'POST',
+      body: JSON.stringify({ updates }),
+    });
+    closeScenarioDetails();
+  });
+}
+
+if (scenarioModalClose) {
+  scenarioModalClose.addEventListener('click', () => closeScenarioDetails());
+}
+
+if (scenarioModal) {
+  scenarioModal.addEventListener('click', (event) => {
+    const closeTarget = event.target.closest('[data-action="close"]');
+    if (closeTarget) closeScenarioDetails();
+  });
+}
 
 const ws = new WebSocket(`ws://${window.location.host}`);
 ws.addEventListener('message', (event) => {

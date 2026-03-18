@@ -125,6 +125,50 @@ const eventsDuration = (events, fallback = 0) => {
   return max;
 };
 
+const eventTargetKey = (event) => {
+  if (!event) return null;
+  const parts = [];
+  if (Array.isArray(event.framePath) && event.framePath.length) {
+    parts.push(`frame:${event.framePath.join('>')}`);
+  }
+  if (Array.isArray(event.shadowPath) && event.shadowPath.length) {
+    const shadow = event.shadowPath
+      .map((item) => (item ? `${item.enterShadow ? '1' : '0'}:${item.selector}` : ''))
+      .join('>');
+    if (shadow) parts.push(`shadow:${shadow}`);
+  }
+  if (event.selector) {
+    parts.push(`sel:${event.selector}`);
+  } else if (Array.isArray(event.selectors) && event.selectors.length) {
+    parts.push(`sel:${event.selectors[0]}`);
+  }
+  return parts.length ? parts.join('|') : null;
+};
+
+const buildInputOverrides = (recording) => {
+  const overrides = new Map();
+  if (!recording || !Array.isArray(recording.events)) return overrides;
+  for (const event of recording.events) {
+    if (event.type !== 'input' && event.type !== 'change') continue;
+    if (!Object.prototype.hasOwnProperty.call(event, 'customValue')) continue;
+    const key = eventTargetKey(event);
+    if (!key) continue;
+    overrides.set(key, event.customValue ?? '');
+  }
+  return overrides;
+};
+
+const checkedFromValue = (value, fallback) => {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (['true', '1', 'yes', 'sim', 'checked', 'on'].includes(normalized)) return true;
+    if (['false', '0', 'no', 'nao', 'não', 'unchecked', 'off'].includes(normalized)) return false;
+  }
+  return typeof fallback === 'boolean' ? fallback : undefined;
+};
+
 const queueItemFromScenario = (scenario) => ({
   id: generateId('q'),
   scenarioId: scenario.id,
@@ -1045,9 +1089,18 @@ const resolveSelectorHandle = async (frame, payload) => {
   return element;
 };
 
-const performEvent = async (page, event) => {
+const performEvent = async (page, event, context = null) => {
   const { frame, frameBox } = await resolveFrame(page, event.framePath);
   if (!frame) return;
+
+  const overrideKey = context && context.overrides ? eventTargetKey(event) : null;
+  const hasOverride = overrideKey && context.overrides && context.overrides.has(overrideKey);
+  const overrideApplied =
+    hasOverride && context.appliedOverrides && context.appliedOverrides.has(overrideKey);
+
+  if (event.type === 'key' && hasOverride) {
+    return;
+  }
 
   switch (event.type) {
     case 'scroll': {
@@ -1083,7 +1136,14 @@ const performEvent = async (page, event) => {
     }
     case 'input':
     case 'change': {
+      if (hasOverride && overrideApplied) {
+        return;
+      }
+
+      const overrideValue = hasOverride ? context.overrides.get(overrideKey) : undefined;
+      const forceValue = hasOverride && !overrideApplied;
       const shouldApplyDirect =
+        forceValue ||
         typeof event.value !== 'string' ||
         ['checkbox', 'radio'].includes(event.inputType) ||
         event.tag === 'select';
@@ -1098,6 +1158,9 @@ const performEvent = async (page, event) => {
       }
       if (handle) {
         try {
+          const checkedOverride = forceValue
+            ? checkedFromValue(overrideValue, event.checked)
+            : event.checked;
           await handle.evaluate(
             (el, value, checked) => {
               const tryDispatch = (type) => {
@@ -1126,13 +1189,16 @@ const performEvent = async (page, event) => {
               tryDispatch('input');
               tryDispatch('change');
             },
-            event.value,
-            event.checked
+            forceValue ? overrideValue : event.value,
+            checkedOverride
           );
         } catch (error) {
           // Ignore script errors from framework event handlers
         }
         await handle.dispose();
+        if (hasOverride && context.appliedOverrides) {
+          context.appliedOverrides.add(overrideKey);
+        }
         return;
       }
       return;
@@ -1268,6 +1334,13 @@ const replayRecording = async (recording, options = {}) => {
   await ensureReplayCursor(page);
 
   const events = recording.events.slice().sort((a, b) => a.t - b.t);
+  const overrides = buildInputOverrides(recording);
+  const overrideContext = overrides.size
+    ? {
+        overrides,
+        appliedOverrides: new Set(),
+      }
+    : null;
   const playbackStart = Date.now();
   let lastUrl = startUrl || (await page.url());
 
@@ -1282,7 +1355,7 @@ const replayRecording = async (recording, options = {}) => {
       lastUrl = event.url;
     }
 
-    await performEvent(page, event);
+    await performEvent(page, event, overrideContext);
   }
 
   state.status = 'Idle';
@@ -1483,6 +1556,37 @@ app.post('/api/scenarios/save', async (req, res) => {
     startUrl: state.lastRecording.startUrl,
   };
   state.savedScenarios.push(scenario);
+  saveScenarios();
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.get('/api/scenarios/:id', async (req, res) => {
+  const scenario = state.savedScenarios.find((item) => item.id === req.params.id);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+  return res.json(scenario);
+});
+
+app.post('/api/scenarios/:id/inputs', async (req, res) => {
+  const scenario = state.savedScenarios.find((item) => item.id === req.params.id);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+  const updates = req.body?.updates;
+  if (!Array.isArray(updates)) return res.status(400).json({ error: 'Formato inválido.' });
+
+  updates.forEach((update) => {
+    const index = Number(update?.index);
+    if (!Number.isInteger(index) || index < 0 || index >= scenario.events.length) return;
+    const event = scenario.events[index];
+    if (!event || (event.type !== 'input' && event.type !== 'change')) return;
+
+    if (!Object.prototype.hasOwnProperty.call(update, 'customValue') || update.customValue === null) {
+      delete event.customValue;
+      return;
+    }
+
+    event.customValue = String(update.customValue);
+  });
+
   saveScenarios();
   broadcastState();
   return res.json({ ok: true });

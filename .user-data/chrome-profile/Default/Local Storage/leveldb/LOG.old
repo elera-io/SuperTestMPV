@@ -1,6 +1,3 @@
-2026/03/18-18:07:23.184 cecb3 Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Local Storage/leveldb/MANIFEST-000001
-2026/03/18-18:07:23.186 cecb3 Recovering log #52
-2026/03/18-18:07:23.186 cecb3 Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Local Storage/leveldb/000052.log 
-2026/03/18-18:09:24.049 cecb6 Level-0 table #55: started
-2026/03/18-18:09:24.056 cecb6 Level-0 table #55: 17274 bytes OK
-2026/03/18-18:09:24.067 cecb6 Delete type=0 #52
+2026/03/18-18:11:30.361 d0a3a Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Local Storage/leveldb/MANIFEST-000001
+2026/03/18-18:11:30.362 d0a3a Recovering log #54
+2026/03/18-18:11:30.362 d0a3a Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Local Storage/leveldb/000054.log 

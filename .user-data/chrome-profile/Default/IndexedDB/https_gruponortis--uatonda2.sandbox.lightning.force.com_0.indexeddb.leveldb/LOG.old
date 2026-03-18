@@ -1,16 +1,13 @@
-2026/03/18-18:07:24.298 cec6d Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000001
-2026/03/18-18:07:24.306 cec6d Recovering log #90
-2026/03/18-18:07:24.325 cec6d Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/000090.log 
-2026/03/18-18:07:24.953 cec6d Compacting 1@1 + 3@2 files
-2026/03/18-18:07:25.008 cec6d Generated table #93@1: 1494 keys, 3001221 bytes
-2026/03/18-18:07:25.070 cec6d Generated table #94@1: 1924 keys, 3174144 bytes
-2026/03/18-18:07:25.094 cec6d Generated table #95@1: 2065 keys, 854579 bytes
-2026/03/18-18:07:25.094 cec6d Compacted 1@1 + 3@2 files => 7029944 bytes
-2026/03/18-18:07:25.109 cec6d compacted to: files[ 0 0 3 0 0 0 0 ]
-2026/03/18-18:07:25.110 cec6d Delete type=2 #88
-2026/03/18-18:07:25.110 cec6d Delete type=2 #86
-2026/03/18-18:07:25.110 cec6d Delete type=2 #87
-2026/03/18-18:07:25.110 cec6d Delete type=2 #91
-2026/03/18-18:08:19.311 cec6d Level-0 table #97: started
-2026/03/18-18:08:19.324 cec6d Level-0 table #97: 2002100 bytes OK
-2026/03/18-18:08:19.334 cec6d Delete type=0 #90
+2026/03/18-18:11:31.436 d09d9 Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/03/18-18:11:31.436 d09d9 Recovering log #96
+2026/03/18-18:11:31.437 d09d9 Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/000096.log 
+2026/03/18-18:11:32.089 d09d9 Compacting 1@1 + 3@2 files
+2026/03/18-18:11:32.148 d09d9 Generated table #99@1: 1331 keys, 2837536 bytes
+2026/03/18-18:11:32.186 d09d9 Generated table #100@1: 1939 keys, 3175611 bytes
+2026/03/18-18:11:32.201 d09d9 Generated table #101@1: 2403 keys, 1425556 bytes
+2026/03/18-18:11:32.201 d09d9 Compacted 1@1 + 3@2 files => 7438703 bytes
+2026/03/18-18:11:32.209 d09d9 compacted to: files[ 0 0 3 0 0 0 0 ]
+2026/03/18-18:11:32.209 d09d9 Delete type=2 #94
+2026/03/18-18:11:32.209 d09d9 Delete type=2 #95
+2026/03/18-18:11:32.209 d09d9 Delete type=2 #97
+2026/03/18-18:11:32.209 d09d9 Delete type=2 #93

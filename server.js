@@ -32,6 +32,7 @@ const state = {
   queueRunning: false,
   queuePaused: false,
   queueCursor: 0,
+  extendScenarioId: null,
   browser: null,
   page: null,
   recordingEnabled: false,
@@ -102,6 +103,28 @@ const scenarioSummary = (scenario) => ({
   eventCount: scenario.events.length,
 });
 
+const cloneEvent = (event) => ({
+  ...event,
+  selectors: Array.isArray(event.selectors) ? [...event.selectors] : event.selectors,
+  shadowPath: Array.isArray(event.shadowPath)
+    ? event.shadowPath.map((item) => (item ? { ...item } : item))
+    : event.shadowPath,
+  rect: event.rect ? { ...event.rect } : event.rect,
+  offset: event.offset ? { ...event.offset } : event.offset,
+  framePath: Array.isArray(event.framePath) ? [...event.framePath] : event.framePath,
+});
+
+const cloneEvents = (events) => (Array.isArray(events) ? events.map(cloneEvent) : []);
+
+const eventsDuration = (events, fallback = 0) => {
+  if (!Array.isArray(events) || events.length === 0) return fallback || 0;
+  let max = 0;
+  for (const event of events) {
+    if (typeof event.t === 'number' && event.t > max) max = event.t;
+  }
+  return max;
+};
+
 const queueItemFromScenario = (scenario) => ({
   id: generateId('q'),
   scenarioId: scenario.id,
@@ -109,6 +132,16 @@ const queueItemFromScenario = (scenario) => ({
   duration: scenario.duration,
   eventCount: scenario.events.length,
 });
+
+const syncQueueScenario = (scenario) => {
+  state.queue.forEach((item) => {
+    if (item.scenarioId === scenario.id) {
+      item.name = scenario.name;
+      item.duration = scenario.duration;
+      item.eventCount = scenario.events.length;
+    }
+  });
+};
 
 const recorderScript = `(() => {
   if (window.__recorderInstalled) return;
@@ -670,6 +703,16 @@ const serializeState = () => ({
     paused: state.queuePaused,
     cursor: state.queueCursor,
   },
+  extendScenario: state.extendScenarioId
+    ? (() => {
+        const scenario = findScenario(state.extendScenarioId);
+        if (!scenario) {
+          state.extendScenarioId = null;
+          return null;
+        }
+        return scenarioSummary(scenario);
+      })()
+    : null,
 });
 
 const broadcast = (payload) => {
@@ -691,16 +734,18 @@ const handleRecordEvent = (event) => {
 
   const base = state.currentRecording.startEpoch;
   const paused = state.currentRecording.pausedDuration || 0;
-  const t =
+  const baseOffset = state.currentRecording.baseOffset || 0;
+  const tRaw =
     typeof event.t === 'number'
       ? event.t
       : typeof event.ts === 'number'
         ? event.ts - base - paused
         : 0;
+  const t = tRaw + baseOffset;
   const normalizedEvent = { ...event, t };
 
   state.currentRecording.events.push(normalizedEvent);
-  state.currentRecording.duration = t;
+  state.currentRecording.duration = Math.max(state.currentRecording.duration || 0, t);
   state.eventCount = state.currentRecording.events.length;
 
   broadcast({ type: 'event', event: normalizedEvent, count: state.eventCount });
@@ -1287,17 +1332,25 @@ app.post('/api/recording/start', async (req, res) => {
     const page = await getActivePage();
     if (!page) throw new Error('Página não disponível');
 
+    const extendScenario = state.extendScenarioId ? findScenario(state.extendScenarioId) : null;
+    const baseEvents = extendScenario ? cloneEvents(extendScenario.events) : [];
+    const baseDuration = extendScenario
+      ? eventsDuration(extendScenario.events, extendScenario.duration || 0)
+      : 0;
+
     state.currentRecording = {
       id: generateId('rec'),
       createdAt: nowIso(),
-      startUrl: page.url(),
+      startUrl: extendScenario?.startUrl || page.url(),
       startEpoch: Date.now(),
       pausedDuration: 0,
       pauseStartedAt: null,
-      events: [],
-      duration: 0,
+      events: baseEvents,
+      duration: baseDuration,
+      baseOffset: baseDuration,
+      extendScenarioId: extendScenario ? extendScenario.id : null,
     };
-    state.eventCount = 0;
+    state.eventCount = baseEvents.length;
     state.recordingEnabled = true;
     state.status = 'Recording';
 
@@ -1362,12 +1415,33 @@ app.post('/api/recording/stop', async (req, res) => {
       state.currentRecording.pauseStartedAt = null;
     }
 
-    state.lastRecording = {
-      ...state.currentRecording,
-      duration: state.currentRecording.events.length
-        ? state.currentRecording.events[state.currentRecording.events.length - 1].t
-        : 0,
+    const finalDuration = eventsDuration(
+      state.currentRecording.events,
+      state.currentRecording.duration || 0
+    );
+    const finishedRecording = {
+      id: state.currentRecording.id,
+      createdAt: state.currentRecording.createdAt,
+      startUrl: state.currentRecording.startUrl,
+      events: state.currentRecording.events,
+      duration: finalDuration,
     };
+
+    if (state.currentRecording.extendScenarioId) {
+      const scenario = findScenario(state.currentRecording.extendScenarioId);
+      if (scenario) {
+        scenario.events = cloneEvents(state.currentRecording.events);
+        scenario.duration = finalDuration;
+        if (!scenario.startUrl && state.currentRecording.startUrl) {
+          scenario.startUrl = state.currentRecording.startUrl;
+        }
+        syncQueueScenario(scenario);
+        saveScenarios();
+      }
+      state.extendScenarioId = null;
+    }
+
+    state.lastRecording = finishedRecording;
     state.currentRecording = null;
     state.eventCount = 0;
     state.recordingEnabled = false;
@@ -1449,12 +1523,43 @@ app.post('/api/scenarios/:id/rename', async (req, res) => {
   const name = String(req.body?.name || '').trim();
   if (!name) return res.status(400).json({ error: 'Nome inválido.' });
   scenario.name = name;
-  state.queue.forEach((item) => {
-    if (item.scenarioId === scenario.id) item.name = name;
-  });
+  syncQueueScenario(scenario);
   saveScenarios();
   broadcastState();
   return res.json({ ok: true });
+});
+
+app.post('/api/scenarios/:id/duplicate', async (req, res) => {
+  const scenario = state.savedScenarios.find((item) => item.id === req.params.id);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+  const copy = {
+    id: generateId('scn'),
+    name: `${scenario.name} (cópia)`,
+    createdAt: nowIso(),
+    events: cloneEvents(scenario.events),
+    duration: scenario.duration,
+    startUrl: scenario.startUrl,
+  };
+  state.savedScenarios.push(copy);
+  saveScenarios();
+  broadcastState();
+  return res.json({ ok: true, scenario: scenarioSummary(copy) });
+});
+
+app.post('/api/scenarios/:id/extend', async (req, res) => {
+  const scenario = state.savedScenarios.find((item) => item.id === req.params.id);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+  if (state.status === 'Recording' || state.status === 'Paused' || state.status === 'Replaying') {
+    return res.status(409).json({ error: 'Não é possível estender durante a gravação.' });
+  }
+
+  if (state.extendScenarioId === scenario.id) {
+    state.extendScenarioId = null;
+  } else {
+    state.extendScenarioId = scenario.id;
+  }
+  broadcastState();
+  return res.json({ ok: true, active: state.extendScenarioId === scenario.id });
 });
 
 app.get('/api/scenarios/:id/export', async (req, res) => {
@@ -1474,6 +1579,7 @@ app.delete('/api/scenarios/:id', async (req, res) => {
   const [removed] = state.savedScenarios.splice(index, 1);
   if (removed) {
     state.queue = state.queue.filter((item) => item.scenarioId !== removed.id);
+    if (state.extendScenarioId === removed.id) state.extendScenarioId = null;
     if (state.queueCursor > state.queue.length) state.queueCursor = 0;
   }
   saveScenarios();
@@ -1507,6 +1613,7 @@ app.post('/api/scenarios/import', async (req, res) => {
   state.queueCursor = 0;
   state.queuePaused = false;
   state.queueRunning = false;
+  state.extendScenarioId = null;
 
   saveScenarios();
   broadcastState();

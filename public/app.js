@@ -36,6 +36,7 @@ const state = {
   queueStatus: { running: false, paused: false, cursor: 0 },
   lastRecording: null,
   lastKey: '',
+  extendScenario: null,
 };
 
 const formatDuration = (ms) => {
@@ -146,6 +147,9 @@ const renderSavedScenarios = () => {
   }
 
   state.savedScenarios.forEach((scenario) => {
+    const isExtendActive = state.extendScenario && state.extendScenario.id === scenario.id;
+    const extendLabel = isExtendActive ? 'Cancelar extensão' : 'Estender';
+    const extendDisabled = state.status === 'Recording' || state.status === 'Paused' || state.status === 'Replaying';
     const item = document.createElement('div');
     item.className = 'list-item';
     item.innerHTML = `
@@ -155,6 +159,10 @@ const renderSavedScenarios = () => {
         <button data-action="run" data-id="${scenario.id}">Executar</button>
         <button data-action="queue" data-id="${scenario.id}">Enviar à fila</button>
         <button data-action="export" data-id="${scenario.id}">Exportar</button>
+        <button data-action="duplicate" data-id="${scenario.id}">Duplicar</button>
+        <button data-action="extend" data-id="${scenario.id}" ${extendDisabled ? 'disabled' : ''}>
+          ${extendLabel}
+        </button>
         <button data-action="rename" data-id="${scenario.id}">Renomear</button>
         <button data-action="delete" data-id="${scenario.id}">Remover</button>
       </div>
@@ -399,6 +407,23 @@ savedScenariosList.addEventListener('click', async (event) => {
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(url);
+  }
+
+  if (action === 'duplicate') {
+    await apiRequest(`/api/scenarios/${id}/duplicate`, { method: 'POST' });
+  }
+
+  if (action === 'extend') {
+    const response = await apiRequest(`/api/scenarios/${id}/extend`, { method: 'POST' });
+    const result = await response.json().catch(() => null);
+    if (result && result.active) {
+      try {
+        await apiRequest('/api/recording/start', { method: 'POST' });
+      } catch (error) {
+        await apiRequest(`/api/scenarios/${id}/extend`, { method: 'POST' });
+        throw error;
+      }
+    }
   }
 
   if (action === 'rename') {

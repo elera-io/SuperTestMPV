@@ -1,0 +1,1232 @@
+const express = require('express');
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+const { WebSocketServer } = require('ws');
+const puppeteer = require('puppeteer');
+
+const app = express();
+app.use(express.json({ limit: '2mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server });
+
+const PROFILE_DIR = path.join(__dirname, '.user-data', 'chrome-profile');
+const SESSION_FILES = [
+  path.join(PROFILE_DIR, 'Default', 'Current Session'),
+  path.join(PROFILE_DIR, 'Default', 'Current Tabs'),
+  path.join(PROFILE_DIR, 'Default', 'Last Session'),
+  path.join(PROFILE_DIR, 'Default', 'Last Tabs'),
+];
+
+const state = {
+  status: 'Idle',
+  eventCount: 0,
+  currentRecording: null,
+  lastRecording: null,
+  scenarios: [],
+  browser: null,
+  page: null,
+  recordingEnabled: false,
+  replaying: false,
+};
+
+const recorderScript = `(() => {
+  if (window.__recorderInstalled) return;
+  window.__recorderInstalled = true;
+
+  const control = {
+    paused: false,
+    pauseStart: 0,
+    timeOffset: 0,
+    startAt: performance.now(),
+  };
+
+  const MAX_VALUE = 10000;
+
+  const now = () => performance.now() - control.startAt - control.timeOffset;
+  const nowRaw = () => performance.now();
+
+  const cssEscape = (value) => {
+    if (window.CSS && CSS.escape) return CSS.escape(value);
+    return String(value).replace(/[^a-zA-Z0-9_-]/g, (ch) => '\\\\' + ch);
+  };
+
+  const escapeAttribute = (value) => {
+    return String(value).replace(/\\\\/g, '\\\\\\\\').replace(/"/g, '\\\\"');
+  };
+
+  const buildSelector = (element, docOverride) => {
+    if (!element || element.nodeType !== 1) return null;
+    const doc = docOverride || document;
+    if (element.id) return '#' + cssEscape(element.id);
+    const parts = [];
+    let el = element;
+    while (el && el.nodeType === 1 && el.tagName.toLowerCase() !== 'html') {
+      let part = el.tagName.toLowerCase();
+      const classList = (el.className || '').split(' ').filter(Boolean).slice(0, 2);
+      if (classList.length) {
+        part += '.' + classList.map(cssEscape).join('.');
+      }
+      const parent = el.parentElement;
+      if (parent) {
+        const siblings = Array.from(parent.children).filter((child) => child.tagName === el.tagName);
+        if (siblings.length > 1) {
+          const index = siblings.indexOf(el) + 1;
+          part += ':nth-of-type(' + index + ')';
+        }
+      }
+      parts.unshift(part);
+      const selector = parts.join(' > ');
+      if (doc && doc.querySelector) {
+        try {
+          if (doc.querySelector(selector) === element) return selector;
+        } catch (error) {
+          // ignore
+        }
+      }
+      el = el.parentElement;
+    }
+    return parts.join(' > ');
+  };
+
+  const getFramePath = () => {
+    const path = [];
+    let win = window;
+    while (win && win !== win.parent) {
+      const frameEl = win.frameElement;
+      if (!frameEl) break;
+      const selector = buildSelector(frameEl, frameEl.ownerDocument);
+      if (selector) path.unshift(selector);
+      win = win.parent;
+    }
+    return path;
+  };
+
+  const getClickableTarget = (event) => {
+    const path = event.composedPath ? event.composedPath() : [];
+    const fallback = event.target && event.target.nodeType === 1 ? event.target : null;
+
+    for (const node of path) {
+      if (!node || node.nodeType !== 1) continue;
+      const tag = node.tagName ? node.tagName.toLowerCase() : '';
+      if (['button', 'a', 'input', 'textarea', 'select', 'label'].includes(tag)) return node;
+      const role = node.getAttribute && node.getAttribute('role');
+      if (role === 'button' || role === 'link') return node;
+      if (typeof node.onclick === 'function' || node.getAttribute('onclick')) return node;
+      if (node.tabIndex >= 0) return node;
+    }
+
+    return fallback;
+  };
+
+  const buildSelectorCandidates = (element) => {
+    const selectors = [];
+    if (!element || element.nodeType !== 1) return selectors;
+
+    const tag = element.tagName ? element.tagName.toLowerCase() : '';
+    const id = element.getAttribute && element.getAttribute('id');
+    if (id) selectors.push('#' + cssEscape(id));
+
+    const attrNames = [
+      'data-testid',
+      'data-test',
+      'data-qa',
+      'data-id',
+      'data-key',
+      'data-name',
+      'data-label',
+      'data-field',
+    ];
+
+    attrNames.forEach((attr) => {
+      const value = element.getAttribute && element.getAttribute(attr);
+      if (!value) return;
+      const escaped = escapeAttribute(value);
+      if (tag) selectors.push(tag + '[' + attr + '="' + escaped + '"]');
+      selectors.push('[' + attr + '="' + escaped + '"]');
+    });
+
+    const aria = element.getAttribute && element.getAttribute('aria-label');
+    if (aria) {
+      const escaped = escapeAttribute(aria);
+      if (tag) selectors.push(tag + '[aria-label="' + escaped + '"]');
+      selectors.push('[aria-label="' + escaped + '"]');
+    }
+
+    const title = element.getAttribute && element.getAttribute('title');
+    if (title) {
+      const escaped = escapeAttribute(title);
+      if (tag) selectors.push(tag + '[title="' + escaped + '"]');
+      selectors.push('[title="' + escaped + '"]');
+    }
+
+    const name = element.getAttribute && element.getAttribute('name');
+    if (name) {
+      const escaped = escapeAttribute(name);
+      if (tag) selectors.push(tag + '[name="' + escaped + '"]');
+      selectors.push('[name="' + escaped + '"]');
+    }
+
+    const role = element.getAttribute && element.getAttribute('role');
+    if (role && (aria || title)) {
+      const label = aria || title;
+      const escaped = escapeAttribute(label);
+      selectors.push('[role="' + escapeAttribute(role) + '"][aria-label="' + escaped + '"]');
+    }
+
+    const fallback = buildSelector(element, element.getRootNode && element.getRootNode());
+    if (fallback) selectors.push(fallback);
+
+    return Array.from(new Set(selectors));
+  };
+
+  const buildShadowPath = (element) => {
+    const path = [];
+    let node = element;
+    let root = node && node.getRootNode ? node.getRootNode() : null;
+    let skipSelector = false;
+
+    while (node && root) {
+      if (!skipSelector) {
+        const selector = buildSelector(node, root);
+        if (selector) path.unshift({ selector, enterShadow: false });
+      }
+      skipSelector = false;
+
+      if (!root.host) break;
+      const host = root.host;
+      const hostRoot = host.getRootNode ? host.getRootNode() : document;
+      const hostSelector = buildSelector(host, hostRoot);
+      if (hostSelector) path.unshift({ selector: hostSelector, enterShadow: true });
+      node = host;
+      root = hostRoot;
+      skipSelector = true;
+    }
+
+    return path;
+  };
+
+  const record = (payload) => {
+    if (control.paused) return;
+    if (!window.__recordEvent) return;
+    const data = {
+      ...payload,
+      t: now(),
+      url: location.href,
+      framePath: getFramePath(),
+    };
+    window.__recordEvent(data);
+  };
+
+  const isReplayCursor = (target) => target && target.id === '__replay-cursor';
+
+  const isScrollable = (element) => {
+    if (!element || element.nodeType !== 1) return false;
+    const style = window.getComputedStyle(element);
+    const overflowY = style.overflowY;
+    const overflowX = style.overflowX;
+    const canScrollY =
+      (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay') &&
+      element.scrollHeight > element.clientHeight + 1;
+    const canScrollX =
+      (overflowX === 'auto' || overflowX === 'scroll' || overflowX === 'overlay') &&
+      element.scrollWidth > element.clientWidth + 1;
+    return canScrollY || canScrollX;
+  };
+
+  const findScrollableTarget = (event) => {
+    const path = event && event.composedPath ? event.composedPath() : [];
+    if (!path.length && event && event.target) path.push(event.target);
+    for (const node of path) {
+      if (isScrollable(node)) return node;
+    }
+    return null;
+  };
+
+  const scrollThrottle = new WeakMap();
+  const shouldThrottle = (key) => {
+    const last = scrollThrottle.get(key) || 0;
+    const current = nowRaw();
+    if (current - last < 120) return true;
+    scrollThrottle.set(key, current);
+    return false;
+  };
+
+  const recordElementScroll = (target) => {
+    if (!target || shouldThrottle(target)) return;
+    const rect = target.getBoundingClientRect();
+    record({
+      type: 'scroll',
+      targetType: 'element',
+      selector: buildSelector(target, target.getRootNode && target.getRootNode()),
+      selectors: buildSelectorCandidates(target),
+      shadowPath: buildShadowPath(target),
+      rect: rect
+        ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+        : null,
+      scrollTop: target.scrollTop,
+      scrollLeft: target.scrollLeft,
+    });
+  };
+
+  const recordWindowScroll = () => {
+    if (shouldThrottle(window)) return;
+    record({
+      type: 'scroll',
+      targetType: 'window',
+      x: window.scrollX,
+      y: window.scrollY,
+    });
+  };
+
+  const onClick = (event) => {
+    if (isReplayCursor(event.target)) return;
+    const target = getClickableTarget(event);
+    if (!target) return;
+
+    const rect = target.getBoundingClientRect();
+    const selectors = buildSelectorCandidates(target);
+    const label =
+      (target.getAttribute && (target.getAttribute('aria-label') || target.getAttribute('title'))) ||
+      target.innerText ||
+      '';
+    const text = String(label || '').trim().slice(0, 80);
+
+    record({
+      type: 'click',
+      selector: buildSelector(target, target.getRootNode && target.getRootNode()),
+      selectors,
+      shadowPath: buildShadowPath(target),
+      rect: rect
+        ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+        : null,
+      offset: rect
+        ? { x: event.clientX - rect.left, y: event.clientY - rect.top }
+        : null,
+      text,
+      x: event.clientX,
+      y: event.clientY,
+      button: event.button,
+    });
+  };
+
+  const onDblClick = (event) => {
+    if (isReplayCursor(event.target)) return;
+    const target = getClickableTarget(event);
+    if (!target) return;
+
+    const rect = target.getBoundingClientRect();
+    const selectors = buildSelectorCandidates(target);
+    const label =
+      (target.getAttribute && (target.getAttribute('aria-label') || target.getAttribute('title'))) ||
+      target.innerText ||
+      '';
+    const text = String(label || '').trim().slice(0, 80);
+
+    record({
+      type: 'double-click',
+      selector: buildSelector(target, target.getRootNode && target.getRootNode()),
+      selectors,
+      shadowPath: buildShadowPath(target),
+      rect: rect
+        ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+        : null,
+      offset: rect
+        ? { x: event.clientX - rect.left, y: event.clientY - rect.top }
+        : null,
+      text,
+      x: event.clientX,
+      y: event.clientY,
+      button: event.button,
+    });
+  };
+
+  const captureInput = (event, kind) => {
+    const target = event.target;
+    if (!target || isReplayCursor(target)) return;
+
+    const tag = target.tagName ? target.tagName.toLowerCase() : '';
+    const isFormField = ['input', 'textarea', 'select'].includes(tag) || target.isContentEditable;
+    if (!isFormField) return;
+
+    let value = '';
+    if (target.isContentEditable) {
+      value = target.innerText || '';
+    } else {
+      value = target.value ?? '';
+    }
+    if (value.length > MAX_VALUE) value = value.slice(0, MAX_VALUE);
+
+    record({
+      type: kind,
+      selector: buildSelector(target),
+      value,
+      inputType: target.type || null,
+      tag,
+      checked: ['checkbox', 'radio'].includes(target.type) ? target.checked : undefined,
+    });
+  };
+
+  const onSubmit = (event) => {
+    const form = event.target;
+    if (!form || form.nodeType !== 1) return;
+    record({
+      type: 'submit',
+      selector: buildSelector(form),
+    });
+  };
+
+  window.__recorderControl = {
+    enable() {
+      control.paused = false;
+    },
+    disable() {
+      control.paused = false;
+    },
+    pause() {
+      if (control.paused) return;
+      control.paused = true;
+      control.pauseStart = nowRaw();
+    },
+    resume() {
+      if (!control.paused) return;
+      control.paused = false;
+      control.timeOffset += nowRaw() - control.pauseStart;
+      control.pauseStart = 0;
+    },
+    reset() {
+      control.paused = false;
+      control.pauseStart = 0;
+      control.timeOffset = 0;
+      control.startAt = nowRaw();
+    },
+  };
+
+  const onScroll = (event) => {
+    const target = event && event.target;
+    if (target && target.nodeType === 1 && target !== document.documentElement && target !== document.body) {
+      recordElementScroll(target);
+      return;
+    }
+    recordWindowScroll();
+  };
+
+  const onWheel = (event) => {
+    const target = findScrollableTarget(event);
+    if (target) {
+      requestAnimationFrame(() => recordElementScroll(target));
+      return;
+    }
+    requestAnimationFrame(recordWindowScroll);
+  };
+
+  const scrollRoots = new WeakSet();
+  const registerScrollRoot = (root) => {
+    if (!root || !root.addEventListener) return;
+    if (scrollRoots.has(root)) return;
+    scrollRoots.add(root);
+    root.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    root.addEventListener('wheel', onWheel, { passive: true, capture: true });
+  };
+
+  registerScrollRoot(window);
+  registerScrollRoot(document);
+  registerScrollRoot(document.body);
+
+  const originalAttachShadow = Element.prototype.attachShadow;
+  if (originalAttachShadow) {
+    Element.prototype.attachShadow = function () {
+      const root = originalAttachShadow.apply(this, arguments);
+      registerScrollRoot(root);
+      return root;
+    };
+  }
+
+  const scanShadowRoots = () => {
+    const all = document.querySelectorAll('*');
+    for (const node of all) {
+      if (node.shadowRoot) registerScrollRoot(node.shadowRoot);
+    }
+  };
+
+  scanShadowRoots();
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      mutation.addedNodes.forEach((node) => {
+        if (!node || node.nodeType !== 1) return;
+        if (node.shadowRoot) registerScrollRoot(node.shadowRoot);
+        if (node.querySelectorAll) {
+          node.querySelectorAll('*').forEach((child) => {
+            if (child.shadowRoot) registerScrollRoot(child.shadowRoot);
+          });
+        }
+      });
+    }
+  });
+  observer.observe(document, { childList: true, subtree: true });
+
+  window.addEventListener('click', onClick, true);
+  window.addEventListener('dblclick', onDblClick, true);
+  window.addEventListener('input', (event) => captureInput(event, 'input'), true);
+  window.addEventListener('change', (event) => captureInput(event, 'change'), true);
+  window.addEventListener('submit', onSubmit, true);
+  window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('wheel', onWheel, { passive: true, capture: true });
+})();`;
+
+const nowIso = () => new Date().toISOString();
+const generateId = (prefix) => `${prefix}_${Math.random().toString(36).slice(2, 8)}_${Date.now().toString(36)}`;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const serializeState = () => ({
+  status: state.status,
+  eventCount: state.eventCount,
+  events: state.currentRecording ? state.currentRecording.events.slice(-200) : [],
+  lastRecording: state.lastRecording
+    ? {
+        id: state.lastRecording.id,
+        name: state.lastRecording.name || null,
+        createdAt: state.lastRecording.createdAt,
+        duration: state.lastRecording.duration,
+        eventCount: state.lastRecording.events.length,
+      }
+    : null,
+  scenarios: state.scenarios.map((scenario) => ({
+    id: scenario.id,
+    name: scenario.name,
+    createdAt: scenario.createdAt,
+    duration: scenario.duration,
+    eventCount: scenario.events.length,
+  })),
+});
+
+const broadcast = (payload) => {
+  const message = JSON.stringify(payload);
+  for (const client of wss.clients) {
+    if (client.readyState === 1) {
+      client.send(message);
+    }
+  }
+};
+
+const broadcastState = () => {
+  broadcast({ type: 'state', state: serializeState() });
+};
+
+const handleRecordEvent = (event) => {
+  if (!state.recordingEnabled || state.status !== 'Recording') return;
+  if (!state.currentRecording) return;
+
+  const base = state.currentRecording.startEpoch;
+  const paused = state.currentRecording.pausedDuration || 0;
+  const t =
+    typeof event.t === 'number'
+      ? event.t
+      : typeof event.ts === 'number'
+        ? event.ts - base - paused
+        : 0;
+  const normalizedEvent = { ...event, t };
+
+  state.currentRecording.events.push(normalizedEvent);
+  state.currentRecording.duration = t;
+  state.eventCount = state.currentRecording.events.length;
+
+  broadcast({ type: 'event', event: normalizedEvent, count: state.eventCount });
+};
+
+const setupPage = async (page) => {
+  if (page.__recorderSetup) return;
+  page.__recorderSetup = true;
+
+  await page.exposeFunction('__recordEvent', (event) => handleRecordEvent(event));
+  await page.evaluateOnNewDocument(recorderScript);
+  try {
+    await page.evaluate(recorderScript);
+  } catch (error) {
+    // Ignore evaluation errors on restricted or closed pages.
+  }
+};
+
+const isIgnorableError = (error) => {
+  const message = String(error?.message || error || '');
+  return (
+    message.includes('detached Frame') ||
+    message.includes('Execution context was destroyed') ||
+    message.includes('Target closed') ||
+    message.includes('Cannot find context')
+  );
+};
+
+const getActivePage = async () => {
+  if (state.page && !state.page.isClosed()) return state.page;
+  if (!state.browser) return null;
+  const pages = await state.browser.pages();
+  const page = pages.find((item) => !item.isClosed());
+  if (page) {
+    await setupPage(page);
+    state.page = page;
+  }
+  return page || null;
+};
+
+const runOnPages = async (fn) => {
+  if (!state.browser) return;
+  const pages = await state.browser.pages();
+  for (const page of pages) {
+    if (page.isClosed()) continue;
+    try {
+      await fn(page);
+    } catch (error) {
+      if (isIgnorableError(error)) continue;
+      throw error;
+    }
+  }
+};
+
+const attachBrowserListeners = (browser) => {
+  if (browser.__recorderListenersAttached) return;
+  browser.__recorderListenersAttached = true;
+
+  const handleTarget = async (target) => {
+    if (target.type() !== 'page') return;
+    const page = await target.page().catch(() => null);
+    if (!page) return;
+    await setupPage(page);
+    if (!state.page || state.page.isClosed()) {
+      state.page = page;
+    }
+  };
+
+  browser.on('targetcreated', handleTarget);
+  browser.on('targetchanged', handleTarget);
+};
+
+const ensureBrowser = async () => {
+  if (state.browser && state.page && !state.page.isClosed()) {
+    attachBrowserListeners(state.browser);
+    return;
+  }
+
+  fs.mkdirSync(PROFILE_DIR, { recursive: true });
+  SESSION_FILES.forEach((filePath) => {
+    try {
+      fs.rmSync(filePath, { force: true });
+    } catch (error) {
+      // ignore
+    }
+  });
+
+  const browser = await puppeteer.launch({
+    headless: false,
+    userDataDir: PROFILE_DIR,
+    defaultViewport: null,
+    args: ['--start-maximized', '--no-first-run', '--no-default-browser-check', '--disable-session-crashed-bubble'],
+  });
+
+  state.browser = browser;
+
+  const existingPages = await browser.pages();
+  const freshPage = await browser.newPage();
+  await setupPage(freshPage);
+  await Promise.all(
+    existingPages.map((page) =>
+      page
+        .close({ runBeforeUnload: false })
+        .catch(() => {})
+    )
+  );
+  state.page = freshPage;
+  await setupPage(freshPage);
+  attachBrowserListeners(browser);
+
+  browser.on('disconnected', () => {
+    state.browser = null;
+    state.page = null;
+    state.status = 'Idle';
+    state.recordingEnabled = false;
+    broadcastState();
+  });
+};
+
+const ensureReplayCursor = async (page) => {
+  await page.evaluate(() => {
+    if (window.__replayCursor) return;
+
+    const style = document.createElement('style');
+    style.id = '__replay-cursor-style';
+    style.textContent = `
+      #__replay-cursor {
+        position: fixed;
+        width: 14px;
+        height: 14px;
+        border: 2px solid #ff2d2d;
+        border-radius: 999px;
+        transform: translate(-100px, -100px);
+        z-index: 2147483647;
+        pointer-events: none;
+        box-shadow: 0 0 10px rgba(255, 45, 45, 0.6);
+      }
+      #__replay-cursor.pulse {
+        animation: replayPulse 0.4s ease-out;
+      }
+      @keyframes replayPulse {
+        0% { box-shadow: 0 0 0 0 rgba(255, 45, 45, 0.7); }
+        100% { box-shadow: 0 0 0 14px rgba(255, 45, 45, 0); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    const cursor = document.createElement('div');
+    cursor.id = '__replay-cursor';
+    document.body.appendChild(cursor);
+
+    window.__replayCursor = {
+      move(x, y) {
+        cursor.style.transform = `translate(${x - 7}px, ${y - 7}px)`;
+      },
+      pulse() {
+        cursor.classList.remove('pulse');
+        void cursor.offsetWidth;
+        cursor.classList.add('pulse');
+      },
+    };
+  });
+};
+
+const moveCursor = async (page, x, y, pulse = false) => {
+  await page.evaluate(
+    ({ xPos, yPos, pulseNow }) => {
+      if (!window.__replayCursor) return;
+      window.__replayCursor.move(xPos, yPos);
+      if (pulseNow) window.__replayCursor.pulse();
+    },
+    { xPos: x, yPos: y, pulseNow: pulse }
+  );
+};
+
+const resolveFrame = async (page, framePath = []) => {
+  let frame = page.mainFrame();
+  let frameBox = null;
+
+  if (Array.isArray(framePath) && framePath.length) {
+    for (const selector of framePath) {
+      if (!selector) continue;
+      const handle = await frame.$(selector);
+      if (!handle) return { frame: null, frameBox: null };
+      frameBox = await handle.boundingBox();
+      const child = await handle.contentFrame();
+      if (!child) return { frame: null, frameBox };
+      frame = child;
+    }
+  }
+
+  return { frame, frameBox };
+};
+
+const resolveShadowHandle = async (frame, shadowPath = []) => {
+  if (!Array.isArray(shadowPath) || shadowPath.length === 0) return null;
+  const handle = await frame.evaluateHandle((path) => {
+    let root = document;
+    let current = null;
+    for (const segment of path) {
+      if (!root || !root.querySelector) return null;
+      try {
+        current = root.querySelector(segment.selector);
+      } catch (error) {
+        return null;
+      }
+      if (!current) return null;
+      if (segment.enterShadow) {
+        root = current.shadowRoot;
+        if (!root) return null;
+      }
+    }
+    return current;
+  }, shadowPath);
+  const element = handle.asElement();
+  if (!element) {
+    await handle.dispose();
+    return null;
+  }
+  return element;
+};
+
+const resolveSelectorHandle = async (frame, payload) => {
+  const handle = await frame.evaluateHandle((event) => {
+    const selectors = Array.isArray(event.selectors) ? event.selectors : [];
+    const fallback = event.selector ? [event.selector] : [];
+    const rect = event.rect;
+    const text = (event.text || '').trim();
+
+    const seen = new Set();
+    const candidates = [];
+
+    const addCandidates = (selector) => {
+      if (!selector) return;
+      let list = [];
+      try {
+        list = Array.from(document.querySelectorAll(selector));
+      } catch (error) {
+        return;
+      }
+      list.forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        candidates.push(el);
+      });
+    };
+
+    selectors.forEach(addCandidates);
+    fallback.forEach(addCandidates);
+
+    if (!candidates.length) return null;
+
+    const scoreElement = (el) => {
+      let score = 0;
+      if (rect) {
+        const r = el.getBoundingClientRect();
+        const dx = r.left + r.width / 2 - (rect.left + rect.width / 2);
+        const dy = r.top + r.height / 2 - (rect.top + rect.height / 2);
+        const dist = Math.hypot(dx, dy);
+        score += 1000 - dist;
+        const sizeDiff = Math.abs(r.width - rect.width) + Math.abs(r.height - rect.height);
+        score -= sizeDiff * 2;
+      }
+
+      if (text) {
+        const label =
+          (el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('title'))) ||
+          (el.innerText || '');
+        const normalized = String(label || '').trim();
+        if (normalized === text) score += 200;
+        else if (normalized.includes(text) || text.includes(normalized)) score += 120;
+      }
+
+      return score;
+    };
+
+    let best = candidates[0];
+    let bestScore = scoreElement(best);
+
+    for (let i = 1; i < candidates.length; i += 1) {
+      const candidate = candidates[i];
+      const score = scoreElement(candidate);
+      if (score > bestScore) {
+        best = candidate;
+        bestScore = score;
+      }
+    }
+
+    return best;
+  }, payload);
+
+  const element = handle.asElement();
+  if (!element) {
+    await handle.dispose();
+    return null;
+  }
+  return element;
+};
+
+const performEvent = async (page, event) => {
+  const { frame, frameBox } = await resolveFrame(page, event.framePath);
+  if (!frame) return;
+
+  switch (event.type) {
+    case 'scroll': {
+      if (
+        event.targetType === 'element' ||
+        event.selector ||
+        (event.selectors && event.selectors.length) ||
+        (event.shadowPath && event.shadowPath.length)
+      ) {
+        let handle = await resolveShadowHandle(frame, event.shadowPath);
+        if (!handle) {
+          handle = await resolveSelectorHandle(frame, event);
+        }
+        if (handle) {
+          await handle.evaluate(
+            (el, st, sl) => {
+              if (typeof st === 'number') el.scrollTop = st;
+              if (typeof sl === 'number') el.scrollLeft = sl;
+            },
+            event.scrollTop,
+            event.scrollLeft
+          );
+          await handle.dispose();
+          return;
+        }
+      }
+
+      await frame.evaluate(({ x, y }) => window.scrollTo(x, y), {
+        x: event.x || 0,
+        y: event.y || 0,
+      });
+      return;
+    }
+    case 'input':
+    case 'change': {
+      await frame.evaluate(({ selector, value, checked }) => {
+        const el = selector ? document.querySelector(selector) : null;
+        if (!el) return;
+
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          if (typeof checked === 'boolean') el.checked = checked;
+        } else if (el.isContentEditable) {
+          el.innerText = value ?? '';
+        } else {
+          el.value = value ?? '';
+        }
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }, event);
+      return;
+    }
+    case 'submit': {
+      await frame.evaluate(({ selector }) => {
+        const form = selector ? document.querySelector(selector) : null;
+        if (!form) return;
+        if (form.requestSubmit) form.requestSubmit();
+        else form.submit();
+      }, event);
+      return;
+    }
+    case 'click':
+    case 'double-click': {
+      const clickCount = event.type === 'double-click' ? 2 : 1;
+
+      let handle = await resolveShadowHandle(frame, event.shadowPath);
+      if (!handle) {
+        handle = await resolveSelectorHandle(frame, event);
+      }
+
+      if (handle) {
+        let point = null;
+        const box = await handle.boundingBox();
+        if (box) {
+          if (event.offset && typeof event.offset.x === 'number' && typeof event.offset.y === 'number') {
+            const ox = Math.min(Math.max(event.offset.x, 0), box.width);
+            const oy = Math.min(Math.max(event.offset.y, 0), box.height);
+            point = { x: box.x + ox, y: box.y + oy };
+          } else {
+            point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+          }
+        }
+        if (point) {
+          await moveCursor(page, point.x, point.y, true);
+          await page.mouse.move(point.x, point.y);
+          await page.mouse.click(point.x, point.y, { clickCount });
+          await handle.dispose();
+          return;
+        }
+        await handle.dispose();
+      }
+
+      let coords = null;
+
+      if (!coords && frameBox && typeof event.x === 'number' && typeof event.y === 'number') {
+        coords = { x: frameBox.x + event.x, y: frameBox.y + event.y };
+      }
+
+      if (!coords && typeof event.x === 'number' && typeof event.y === 'number') {
+        coords = { x: event.x, y: event.y };
+      }
+
+      if (!coords) return;
+      await moveCursor(page, coords.x, coords.y, true);
+      await page.mouse.move(coords.x, coords.y);
+      await page.mouse.click(coords.x, coords.y, {
+        clickCount,
+      });
+      return;
+    }
+    default:
+      return;
+  }
+};
+
+const replayRecording = async (recording, options = {}) => {
+  if (!recording || !recording.events || recording.events.length === 0) return;
+  await ensureBrowser();
+
+  state.status = 'Replaying';
+  state.recordingEnabled = false;
+  broadcastState();
+
+  const page = await getActivePage();
+  if (!page) return;
+
+  await runOnPages((item) =>
+    item.evaluate(() => {
+      if (window.__recorderControl) window.__recorderControl.disable();
+    })
+  );
+
+  const overrideUrl = options.overrideUrl ? String(options.overrideUrl).trim() : '';
+  const startUrl = overrideUrl || recording.startUrl;
+  if (startUrl) {
+    await page.goto(startUrl, { waitUntil: 'domcontentloaded' });
+  }
+
+  await ensureReplayCursor(page);
+
+  const events = recording.events.slice().sort((a, b) => a.t - b.t);
+  const playbackStart = Date.now();
+  let lastUrl = startUrl || (await page.url());
+
+  for (const event of events) {
+    const targetAt = playbackStart + (event.t || 0);
+    const delay = targetAt - Date.now();
+    if (delay > 0) await sleep(delay);
+
+    if (!overrideUrl && event.url && event.url !== lastUrl) {
+      await page.goto(event.url, { waitUntil: 'domcontentloaded' });
+      await ensureReplayCursor(page);
+      lastUrl = event.url;
+    }
+
+    await performEvent(page, event);
+  }
+
+  state.status = 'Idle';
+  broadcastState();
+};
+
+const runQueue = async (overrideUrl) => {
+  if (state.replaying) return;
+  state.replaying = true;
+
+  for (const scenario of state.scenarios) {
+    await replayRecording(scenario, { overrideUrl });
+  }
+
+  state.replaying = false;
+};
+
+wss.on('connection', (ws) => {
+  ws.send(JSON.stringify({ type: 'state', state: serializeState() }));
+});
+
+app.post('/api/recording/start', async (req, res) => {
+  try {
+    if (state.status === 'Replaying') return res.status(409).json({ error: 'Replay em andamento.' });
+
+    await ensureBrowser();
+    const page = await getActivePage();
+    if (!page) throw new Error('Página não disponível');
+
+    state.currentRecording = {
+      id: generateId('rec'),
+      createdAt: nowIso(),
+      startUrl: page.url(),
+      startEpoch: Date.now(),
+      pausedDuration: 0,
+      pauseStartedAt: null,
+      events: [],
+      duration: 0,
+    };
+    state.eventCount = 0;
+    state.recordingEnabled = true;
+    state.status = 'Recording';
+
+    await runOnPages((item) =>
+      item.evaluate(() => {
+        if (window.__recorderControl) window.__recorderControl.reset();
+      })
+    );
+
+    broadcastState();
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/recording/pause', async (req, res) => {
+  try {
+    if (state.status !== 'Recording') return res.status(409).json({ error: 'Não está gravando.' });
+    state.status = 'Paused';
+    if (state.currentRecording) {
+      state.currentRecording.pauseStartedAt = Date.now();
+    }
+    await runOnPages((item) =>
+      item.evaluate(() => {
+        if (window.__recorderControl) window.__recorderControl.pause();
+      })
+    );
+    broadcastState();
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/recording/resume', async (req, res) => {
+  try {
+    if (state.status !== 'Paused') return res.status(409).json({ error: 'Não está pausado.' });
+    state.status = 'Recording';
+    if (state.currentRecording?.pauseStartedAt) {
+      state.currentRecording.pausedDuration += Date.now() - state.currentRecording.pauseStartedAt;
+      state.currentRecording.pauseStartedAt = null;
+    }
+    await runOnPages((item) =>
+      item.evaluate(() => {
+        if (window.__recorderControl) window.__recorderControl.resume();
+      })
+    );
+    broadcastState();
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/recording/stop', async (req, res) => {
+  try {
+    if (!state.currentRecording) return res.status(409).json({ error: 'Sem gravação ativa.' });
+
+    if (state.currentRecording.pauseStartedAt) {
+      state.currentRecording.pausedDuration += Date.now() - state.currentRecording.pauseStartedAt;
+      state.currentRecording.pauseStartedAt = null;
+    }
+
+    state.lastRecording = {
+      ...state.currentRecording,
+      duration: state.currentRecording.events.length
+        ? state.currentRecording.events[state.currentRecording.events.length - 1].t
+        : 0,
+    };
+    state.currentRecording = null;
+    state.eventCount = 0;
+    state.recordingEnabled = false;
+    state.status = 'Idle';
+
+    await runOnPages((item) =>
+      item.evaluate(() => {
+        if (window.__recorderControl) window.__recorderControl.disable();
+      })
+    );
+
+    broadcastState();
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/replay/last', async (req, res) => {
+  if (!state.lastRecording) return res.status(404).json({ error: 'Nenhuma gravação finalizada.' });
+  const overrideUrl = req.body?.overrideUrl;
+  replayRecording(state.lastRecording, { overrideUrl }).catch(() => {
+    state.status = 'Idle';
+    broadcastState();
+  });
+  return res.json({ ok: true });
+});
+
+app.post('/api/scenarios/save', async (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  if (!state.lastRecording) return res.status(404).json({ error: 'Nenhuma gravação finalizada.' });
+
+  const scenario = {
+    id: generateId('scn'),
+    name: name || `Cenário ${state.scenarios.length + 1}`,
+    createdAt: nowIso(),
+    events: [...state.lastRecording.events],
+    duration: state.lastRecording.duration,
+    startUrl: state.lastRecording.startUrl,
+  };
+  state.scenarios.push(scenario);
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.post('/api/scenarios/:id/move', async (req, res) => {
+  const { id } = req.params;
+  const direction = req.body?.direction;
+  const index = state.scenarios.findIndex((scenario) => scenario.id === id);
+  if (index === -1) return res.status(404).json({ error: 'Cenário não encontrado.' });
+
+  const newIndex = direction === 'up' ? index - 1 : index + 1;
+  if (newIndex < 0 || newIndex >= state.scenarios.length) return res.json({ ok: true });
+
+  const [item] = state.scenarios.splice(index, 1);
+  state.scenarios.splice(newIndex, 0, item);
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.post('/api/scenarios/:id/run', async (req, res) => {
+  const scenario = state.scenarios.find((item) => item.id === req.params.id);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+
+  const overrideUrl = req.body?.overrideUrl;
+  replayRecording(scenario, { overrideUrl }).catch(() => {
+    state.status = 'Idle';
+    broadcastState();
+  });
+
+  return res.json({ ok: true });
+});
+
+app.delete('/api/scenarios/:id', async (req, res) => {
+  const index = state.scenarios.findIndex((scenario) => scenario.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: 'Cenário não encontrado.' });
+
+  state.scenarios.splice(index, 1);
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.post('/api/queue/run', async (req, res) => {
+  const overrideUrl = req.body?.overrideUrl;
+  runQueue(overrideUrl).catch(() => {
+    state.status = 'Idle';
+    state.replaying = false;
+    broadcastState();
+  });
+  return res.json({ ok: true });
+});
+
+app.post('/api/navigate', async (req, res) => {
+  try {
+    const url = String(req.body?.url || '').trim();
+    if (!url) return res.status(400).json({ error: 'URL inválida.' });
+    await ensureBrowser();
+    const page = await getActivePage();
+    if (!page) throw new Error('Página não disponível');
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/session/close', async (req, res) => {
+  try {
+    if (state.browser) await state.browser.close();
+    state.browser = null;
+    state.page = null;
+    state.status = 'Idle';
+    state.recordingEnabled = false;
+    broadcastState();
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/export/last', async (req, res) => {
+  if (!state.lastRecording) return res.status(404).json({ error: 'Nenhuma gravação finalizada.' });
+  const fileName = `recording-${state.lastRecording.id}.json`;
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+  return res.send(JSON.stringify(state.lastRecording, null, 2));
+});
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+  console.log(`UI disponível em http://localhost:${PORT}`);
+});

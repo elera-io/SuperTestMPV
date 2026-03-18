@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chrome Recorder Control</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div>
+          <p class="eyebrow">Puppeteer Studio</p>
+          <h1>Recorder em tempo real</h1>
+          <p class="subtitle">
+            Controle sessões, filas e replays mantendo o perfil do Chrome sempre vivo.
+          </p>
+        </div>
+        <div class="status-card">
+          <div class="status-pill" id="statusPill">Idle</div>
+          <div class="status-meta">
+            <span class="label">Eventos</span>
+            <span class="value" id="eventCount">0</span>
+          </div>
+          <div class="status-meta" id="lastInfo">
+            <span class="label">Última sessão</span>
+            <span class="value">—</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="controls">
+        <div class="card">
+          <h2>Gravação</h2>
+          <div class="button-row">
+            <button id="startBtn" class="primary">Iniciar</button>
+            <button id="pauseBtn">Pausar</button>
+            <button id="resumeBtn">Retomar</button>
+            <button id="stopBtn">Encerrar gravação</button>
+          </div>
+          <div class="button-row">
+            <button id="exportBtn">Export JSON</button>
+            <button id="closeBtn" class="danger">Encerrar sessão (Chrome)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Navegação</h2>
+          <div class="input-row">
+            <input id="urlInput" type="text" placeholder="https://sua-aplicacao.com" />
+            <button id="openUrlBtn">Abrir URL</button>
+          </div>
+          <p class="hint">Use esse campo para navegar sem perder a captura de eventos.</p>
+        </div>
+
+        <div class="card">
+          <h2>Replay</h2>
+          <div class="input-row">
+            <input id="replayUrl" type="text" placeholder="URL de execução (opcional)" />
+          </div>
+          <div class="button-row">
+            <button id="replayLastBtn" class="primary">Reproduzir último</button>
+            <button id="runQueueBtn">Executar fila</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Salvar cenário</h2>
+          <div class="input-row">
+            <input id="scenarioName" type="text" placeholder="Nome do cenário" />
+            <button id="saveScenarioBtn">Salvar</button>
+          </div>
+          <p class="hint">O cenário copia a última gravação encerrada.</p>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="card list-card">
+          <div class="card-header">
+            <h2>Ações capturadas</h2>
+            <span class="chip" id="actionsHint">Live</span>
+          </div>
+          <div id="eventsList" class="list"></div>
+        </div>
+
+        <div class="card list-card">
+          <div class="card-header">
+            <h2>Fila de cenários</h2>
+            <span class="chip">Sequência</span>
+          </div>
+          <div id="scenariosList" class="list"></div>
+        </div>
+      </section>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

@@ -199,6 +199,34 @@ const recorderScript = `(() => {
     return fallback;
   };
 
+  const getInputTarget = (event) => {
+    const path = event && event.composedPath ? event.composedPath() : [];
+    for (const node of path) {
+      if (!node || node.nodeType !== 1) continue;
+      const tag = node.tagName ? node.tagName.toLowerCase() : '';
+      const isFormField = ['input', 'textarea', 'select'].includes(tag) || node.isContentEditable;
+      if (isFormField) return node;
+    }
+    const fallback = event && event.target && event.target.nodeType === 1 ? event.target : null;
+    if (fallback) {
+      const tag = fallback.tagName ? fallback.tagName.toLowerCase() : '';
+      const isFormField = ['input', 'textarea', 'select'].includes(tag) || fallback.isContentEditable;
+      if (isFormField) return fallback;
+    }
+    return null;
+  };
+
+  const getFormTarget = (event) => {
+    const path = event && event.composedPath ? event.composedPath() : [];
+    for (const node of path) {
+      if (!node || node.nodeType !== 1) continue;
+      if (node.tagName && node.tagName.toLowerCase() === 'form') return node;
+    }
+    const fallback = event && event.target && event.target.nodeType === 1 ? event.target : null;
+    if (fallback && fallback.tagName && fallback.tagName.toLowerCase() === 'form') return fallback;
+    return null;
+  };
+
   const buildSelectorCandidates = (element) => {
     const selectors = [];
     if (!element || element.nodeType !== 1) return selectors;
@@ -299,6 +327,18 @@ const recorderScript = `(() => {
   };
 
   const isReplayCursor = (target) => target && target.id === '__replay-cursor';
+
+  const markEventOnce = (event, key) => {
+    if (!event) return false;
+    const prop = '__sp_' + key;
+    if (event[prop]) return false;
+    try {
+      Object.defineProperty(event, prop, { value: true, configurable: true });
+    } catch (error) {
+      event[prop] = true;
+    }
+    return true;
+  };
 
   const isScrollable = (element) => {
     if (!element || element.nodeType !== 1) return false;
@@ -422,24 +462,29 @@ const recorderScript = `(() => {
   };
 
   const captureInput = (event, kind) => {
-    const target = event.target;
+    const target = getInputTarget(event) || (event && event.target && event.target.nodeType === 1 ? event.target : null);
     if (!target || isReplayCursor(target)) return;
 
     const tag = target.tagName ? target.tagName.toLowerCase() : '';
-    const isFormField = ['input', 'textarea', 'select'].includes(tag) || target.isContentEditable;
-    if (!isFormField) return;
 
     let value = '';
-    if (target.isContentEditable) {
+    if (event && event.detail && typeof event.detail.value !== 'undefined') {
+      value = String(event.detail.value);
+    } else if (target.isContentEditable) {
       value = target.innerText || '';
-    } else {
+    } else if (typeof target.value !== 'undefined') {
       value = target.value ?? '';
+    } else if (typeof target.getAttribute === 'function') {
+      const attrValue = target.getAttribute('value');
+      value = attrValue || '';
     }
     if (value.length > MAX_VALUE) value = value.slice(0, MAX_VALUE);
 
     record({
       type: kind,
-      selector: buildSelector(target),
+      selector: buildSelector(target, target.getRootNode && target.getRootNode()),
+      selectors: buildSelectorCandidates(target),
+      shadowPath: buildShadowPath(target),
       value,
       inputType: target.type || null,
       tag,
@@ -448,11 +493,36 @@ const recorderScript = `(() => {
   };
 
   const onSubmit = (event) => {
-    const form = event.target;
+    const form = getFormTarget(event);
     if (!form || form.nodeType !== 1) return;
     record({
       type: 'submit',
       selector: buildSelector(form),
+    });
+  };
+
+  const onKeydown = (event) => {
+    if (!event) return;
+    if (!markEventOnce(event, 'key')) return;
+    if (event.repeat) return;
+    const target =
+      getInputTarget(event) ||
+      (document.activeElement && document.activeElement !== document.body ? document.activeElement : null);
+    if (!target || isReplayCursor(target)) return;
+
+    record({
+      type: 'key',
+      selector: buildSelector(target, target.getRootNode && target.getRootNode()),
+      selectors: buildSelectorCandidates(target),
+      shadowPath: buildShadowPath(target),
+      key: event.key,
+      code: event.code,
+      keyCode: event.keyCode,
+      ctrlKey: event.ctrlKey,
+      shiftKey: event.shiftKey,
+      altKey: event.altKey,
+      metaKey: event.metaKey,
+      repeat: event.repeat,
     });
   };
 
@@ -501,6 +571,8 @@ const recorderScript = `(() => {
   };
 
   const scrollRoots = new WeakSet();
+  const interactionRoots = new WeakSet();
+
   const registerScrollRoot = (root) => {
     if (!root || !root.addEventListener) return;
     if (scrollRoots.has(root)) return;
@@ -509,15 +581,32 @@ const recorderScript = `(() => {
     root.addEventListener('wheel', onWheel, { passive: true, capture: true });
   };
 
-  registerScrollRoot(window);
-  registerScrollRoot(document);
-  registerScrollRoot(document.body);
+  const registerInteractionRoot = (root) => {
+    if (!root || !root.addEventListener) return;
+    if (interactionRoots.has(root)) return;
+    interactionRoots.add(root);
+    root.addEventListener('click', onClick, true);
+    root.addEventListener('dblclick', onDblClick, true);
+    root.addEventListener('input', (event) => captureInput(event, 'input'), true);
+    root.addEventListener('change', (event) => captureInput(event, 'change'), true);
+    root.addEventListener('submit', onSubmit, true);
+    root.addEventListener('keydown', onKeydown, true);
+  };
+
+  const registerRoot = (root) => {
+    registerScrollRoot(root);
+    registerInteractionRoot(root);
+  };
+
+  registerRoot(window);
+  registerRoot(document);
+  registerRoot(document.body);
 
   const originalAttachShadow = Element.prototype.attachShadow;
   if (originalAttachShadow) {
     Element.prototype.attachShadow = function () {
       const root = originalAttachShadow.apply(this, arguments);
-      registerScrollRoot(root);
+      registerRoot(root);
       return root;
     };
   }
@@ -525,7 +614,7 @@ const recorderScript = `(() => {
   const scanShadowRoots = () => {
     const all = document.querySelectorAll('*');
     for (const node of all) {
-      if (node.shadowRoot) registerScrollRoot(node.shadowRoot);
+      if (node.shadowRoot) registerRoot(node.shadowRoot);
     }
   };
 
@@ -534,10 +623,10 @@ const recorderScript = `(() => {
     for (const mutation of mutations) {
       mutation.addedNodes.forEach((node) => {
         if (!node || node.nodeType !== 1) return;
-        if (node.shadowRoot) registerScrollRoot(node.shadowRoot);
+        if (node.shadowRoot) registerRoot(node.shadowRoot);
         if (node.querySelectorAll) {
           node.querySelectorAll('*').forEach((child) => {
-            if (child.shadowRoot) registerScrollRoot(child.shadowRoot);
+            if (child.shadowRoot) registerRoot(child.shadowRoot);
           });
         }
       });
@@ -545,11 +634,6 @@ const recorderScript = `(() => {
   });
   observer.observe(document, { childList: true, subtree: true });
 
-  window.addEventListener('click', onClick, true);
-  window.addEventListener('dblclick', onDblClick, true);
-  window.addEventListener('input', (event) => captureInput(event, 'input'), true);
-  window.addEventListener('change', (event) => captureInput(event, 'change'), true);
-  window.addEventListener('submit', onSubmit, true);
   window.addEventListener('scroll', onScroll, { passive: true, capture: true });
   window.addEventListener('wheel', onWheel, { passive: true, capture: true });
 })();`;
@@ -954,20 +1038,58 @@ const performEvent = async (page, event) => {
     }
     case 'input':
     case 'change': {
-      await frame.evaluate(({ selector, value, checked }) => {
-        const el = selector ? document.querySelector(selector) : null;
-        if (!el) return;
+      const shouldApplyDirect =
+        typeof event.value !== 'string' ||
+        ['checkbox', 'radio'].includes(event.inputType) ||
+        event.tag === 'select';
 
-        if (el.type === 'checkbox' || el.type === 'radio') {
-          if (typeof checked === 'boolean') el.checked = checked;
-        } else if (el.isContentEditable) {
-          el.innerText = value ?? '';
-        } else {
-          el.value = value ?? '';
+      if (!shouldApplyDirect) {
+        return;
+      }
+
+      let handle = await resolveShadowHandle(frame, event.shadowPath);
+      if (!handle) {
+        handle = await resolveSelectorHandle(frame, event);
+      }
+      if (handle) {
+        try {
+          await handle.evaluate(
+            (el, value, checked) => {
+              const tryDispatch = (type) => {
+                try {
+                  el.dispatchEvent(new Event(type, { bubbles: true, composed: true }));
+                } catch (error) {
+                  // ignore dispatch errors
+                }
+              };
+
+              if (el.type === 'checkbox' || el.type === 'radio') {
+                if (typeof checked === 'boolean') el.checked = checked;
+              } else if (el.isContentEditable) {
+                el.innerText = value ?? '';
+              } else if (typeof el.value !== 'undefined') {
+                const descriptor = Object.getOwnPropertyDescriptor(el.__proto__ || Object.getPrototypeOf(el), 'value');
+                if (descriptor && descriptor.set) {
+                  descriptor.set.call(el, value ?? '');
+                } else {
+                  el.value = value ?? '';
+                }
+              } else if (typeof el.setAttribute === 'function') {
+                el.setAttribute('value', value ?? '');
+              }
+
+              tryDispatch('input');
+              tryDispatch('change');
+            },
+            event.value,
+            event.checked
+          );
+        } catch (error) {
+          // Ignore script errors from framework event handlers
         }
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-      }, event);
+        await handle.dispose();
+        return;
+      }
       return;
     }
     case 'submit': {
@@ -977,6 +1099,48 @@ const performEvent = async (page, event) => {
         if (form.requestSubmit) form.requestSubmit();
         else form.submit();
       }, event);
+      return;
+    }
+    case 'key': {
+      let handle = await resolveShadowHandle(frame, event.shadowPath);
+      if (!handle) {
+        handle = await resolveSelectorHandle(frame, event);
+      }
+      if (handle) {
+        await handle.evaluate((el) => {
+          try {
+            if (el.focus) el.focus({ preventScroll: true });
+          } catch (error) {
+            if (el.focus) el.focus();
+          }
+        });
+        await handle.dispose();
+      }
+
+      const isChar = event.key && event.key.length === 1;
+      const needsMods = event.ctrlKey || event.metaKey || event.altKey;
+      const modifiers = [];
+      if (event.ctrlKey) modifiers.push('Control');
+      if (event.metaKey) modifiers.push('Meta');
+      if (event.altKey) modifiers.push('Alt');
+      if (!isChar && event.shiftKey) modifiers.push('Shift');
+      if (isChar && needsMods && event.shiftKey) modifiers.push('Shift');
+
+      for (const mod of modifiers) {
+        await page.keyboard.down(mod);
+      }
+
+      if (isChar && !needsMods) {
+        await page.keyboard.type(event.key);
+      } else if (event.key) {
+        await page.keyboard.press(event.key);
+      } else if (event.code) {
+        await page.keyboard.press(event.code);
+      }
+
+      for (let i = modifiers.length - 1; i >= 0; i -= 1) {
+        await page.keyboard.up(modifiers[i]);
+      }
       return;
     }
     case 'click':

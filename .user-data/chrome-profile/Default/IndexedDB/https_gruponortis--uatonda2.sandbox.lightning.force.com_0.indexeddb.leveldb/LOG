@@ -1,11 +1,6 @@
-2026/03/18-17:16:09.757 b8e1d Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000001
-2026/03/18-17:16:09.757 b8e1d Recovering log #57
-2026/03/18-17:16:09.757 b8e1d Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/000057.log 
-2026/03/18-17:16:10.122 b8e1b Compacting 1@1 + 2@2 files
-2026/03/18-17:16:10.169 b8e1b Generated table #60@1: 1508 keys, 2896306 bytes
-2026/03/18-17:16:10.200 b8e1b Generated table #61@1: 2414 keys, 2195980 bytes
-2026/03/18-17:16:10.200 b8e1b Compacted 1@1 + 2@2 files => 5092286 bytes
-2026/03/18-17:16:10.214 b8e1b compacted to: files[ 0 0 2 0 0 0 0 ]
-2026/03/18-17:16:10.215 b8e1b Delete type=2 #58
-2026/03/18-17:16:10.219 b8e1b Delete type=2 #54
-2026/03/18-17:16:10.219 b8e1b Delete type=2 #55
+2026/03/18-17:46:54.822 c726e Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/03/18-17:46:54.823 c726e Recovering log #84
+2026/03/18-17:46:54.833 c726e Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/000084.log 
+2026/03/18-17:46:56.309 c7271 Level-0 table #91: started
+2026/03/18-17:46:56.351 c7271 Level-0 table #91: 1856088 bytes OK
+2026/03/18-17:46:56.369 c7271 Delete type=0 #84

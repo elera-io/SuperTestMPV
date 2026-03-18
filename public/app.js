@@ -2,6 +2,7 @@ const statusPill = document.getElementById('statusPill');
 const eventCount = document.getElementById('eventCount');
 const lastInfo = document.getElementById('lastInfo');
 const actionsHint = document.getElementById('actionsHint');
+const lastKeyEl = document.getElementById('lastKey');
 
 const startBtn = document.getElementById('startBtn');
 const pauseBtn = document.getElementById('pauseBtn');
@@ -34,6 +35,7 @@ const state = {
   queue: [],
   queueStatus: { running: false, paused: false, cursor: 0 },
   lastRecording: null,
+  lastKey: '',
 };
 
 const formatDuration = (ms) => {
@@ -69,6 +71,22 @@ const updateStatus = () => {
   } else {
     lastInfo.querySelector('.value').textContent = `${last.eventCount} eventos · ${formatDuration(last.duration)}`;
   }
+
+  if (lastKeyEl) {
+    lastKeyEl.textContent = state.lastKey || '—';
+  }
+};
+
+const formatKey = (event) => {
+  if (!event) return '';
+  const parts = [];
+  if (event.ctrlKey) parts.push('Ctrl');
+  if (event.altKey) parts.push('Alt');
+  if (event.shiftKey) parts.push('Shift');
+  if (event.metaKey) parts.push('Meta');
+  const key = event.key || event.code || '';
+  if (key) parts.push(key);
+  return parts.join('+') || '';
 };
 
 const updateButtons = () => {
@@ -429,6 +447,14 @@ ws.addEventListener('message', (event) => {
   if (message.type === 'event') {
     state.events = [...(state.events || []), message.event].slice(-200);
     state.eventCount = message.count;
+    if (message.event && message.event.type === 'key') {
+      state.lastKey = formatKey(message.event);
+      if (lastKeyEl) {
+        lastKeyEl.classList.remove('flash');
+        void lastKeyEl.offsetWidth;
+        lastKeyEl.classList.add('flash');
+      }
+    }
     renderEvents();
     updateStatus();
     updateButtons();

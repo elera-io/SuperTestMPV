@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chrome Recorder Control</title>
+    <title>SuperPuppeteer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,12 +15,30 @@
   <body>
     <div class="app">
       <header class="top">
-        <div>
-          <p class="eyebrow">Puppeteer Studio</p>
-          <h1>Recorder em tempo real</h1>
-          <p class="subtitle">
-            Controle sessões, filas e replays mantendo o perfil do Chrome sempre vivo.
-          </p>
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img">
+              <defs>
+                <linearGradient id="cape" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ff8c42" />
+                  <stop offset="100%" stop-color="#ff3d3d" />
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="24" r="10" fill="#f5f6f7" />
+              <rect x="22" y="34" width="20" height="16" rx="8" fill="#f5f6f7" />
+              <path
+                d="M14 34 L32 44 L50 34 L56 50 L8 50 Z"
+                fill="url(#cape)"
+              />
+              <circle cx="28" cy="22" r="2" fill="#1b1f24" />
+              <circle cx="36" cy="22" r="2" fill="#1b1f24" />
+              <path d="M28 27 Q32 30 36 27" stroke="#1b1f24" stroke-width="2" fill="none" />
+            </svg>
+          </div>
+          <div>
+            <p class="brand-title">SuperPuppeteer</p>
+            <p class="brand-subtitle">Controle para Test Integrados e QA</p>
+          </div>
         </div>
         <div class="status-card">
           <div class="status-pill" id="statusPill">Idle</div>
@@ -36,6 +54,15 @@
       </header>
 
       <section class="controls">
+        <div class="card card-wide nav-card">
+          <h2>Navegação</h2>
+          <div class="input-row">
+            <input id="urlInput" type="text" placeholder="https://sua-aplicacao.com" />
+            <button id="openUrlBtn">Abrir URL</button>
+          </div>
+          <p class="hint">Use esse campo para navegar sem perder a captura de eventos.</p>
+        </div>
+
         <div class="card">
           <h2>Gravação</h2>
           <div class="button-row">
@@ -51,22 +78,12 @@
         </div>
 
         <div class="card">
-          <h2>Navegação</h2>
-          <div class="input-row">
-            <input id="urlInput" type="text" placeholder="https://sua-aplicacao.com" />
-            <button id="openUrlBtn">Abrir URL</button>
-          </div>
-          <p class="hint">Use esse campo para navegar sem perder a captura de eventos.</p>
-        </div>
-
-        <div class="card">
           <h2>Replay</h2>
           <div class="input-row">
             <input id="replayUrl" type="text" placeholder="URL de execução (opcional)" />
           </div>
           <div class="button-row">
             <button id="replayLastBtn" class="primary">Reproduzir último</button>
-            <button id="runQueueBtn">Executar fila</button>
           </div>
         </div>
 
@@ -76,12 +93,17 @@
             <input id="scenarioName" type="text" placeholder="Nome do cenário" />
             <button id="saveScenarioBtn">Salvar</button>
           </div>
+          <div class="button-row">
+            <button id="exportScenariosBtn">Exportar cenários</button>
+            <button id="importScenariosBtn">Importar cenários</button>
+            <input id="importScenariosInput" type="file" accept="application/json" hidden />
+          </div>
           <p class="hint">O cenário copia a última gravação encerrada.</p>
         </div>
       </section>
 
       <section class="grid">
-        <div class="card list-card">
+        <div class="card list-card card-wide">
           <div class="card-header">
             <h2>Ações capturadas</h2>
             <span class="chip" id="actionsHint">Live</span>
@@ -89,12 +111,25 @@
           <div id="eventsList" class="list"></div>
         </div>
 
-        <div class="card list-card">
+        <div class="card list-card card-wide">
+          <div class="card-header">
+            <h2>Cenários salvos</h2>
+            <span class="chip">Biblioteca</span>
+          </div>
+          <div id="savedScenariosList" class="list"></div>
+        </div>
+
+        <div class="card list-card card-wide">
           <div class="card-header">
             <h2>Fila de cenários</h2>
             <span class="chip">Sequência</span>
           </div>
-          <div id="scenariosList" class="list"></div>
+          <div class="button-row queue-controls">
+            <button id="queueRunBtn" class="primary">Executar fila</button>
+            <button id="queuePauseBtn">Pausar fila</button>
+            <button id="queueResumeBtn">Retomar fila</button>
+          </div>
+          <div id="queueList" class="list"></div>
         </div>
       </section>
     </div>

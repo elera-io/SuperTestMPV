@@ -38,12 +38,12 @@ h2 {
 }
 
 .app {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 48px 32px 64px;
+  padding: 40px 32px 56px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
 }
 
 .top {
@@ -66,6 +66,40 @@ h2 {
   color: var(--muted);
   max-width: 480px;
   line-height: 1.5;
+}
+
+.brand {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.brand-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.brand-icon svg {
+  width: 52px;
+  height: 52px;
+}
+
+.brand-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brand-subtitle {
+  color: var(--muted);
+  margin-top: 6px;
 }
 
 .status-card {
@@ -122,8 +156,8 @@ h2 {
 
 .controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 18px;
 }
 
 .card {
@@ -138,6 +172,19 @@ h2 {
   opacity: 0;
 }
 
+.card-wide {
+  grid-column: 1 / -1;
+  padding: 24px;
+}
+
+.nav-card .input-row {
+  gap: 16px;
+}
+
+.nav-card input {
+  min-width: 280px;
+}
+
 .controls .card:nth-child(1) { animation-delay: 0.05s; }
 .controls .card:nth-child(2) { animation-delay: 0.12s; }
 .controls .card:nth-child(3) { animation-delay: 0.18s; }
@@ -145,12 +192,12 @@ h2 {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(3, minmax(300px, 1fr));
+  gap: 18px;
 }
 
 .list-card {
-  min-height: 360px;
+  min-height: 420px;
 }
 
 .card-header {
@@ -232,8 +279,12 @@ input::placeholder {
   display: grid;
   gap: 12px;
   overflow-y: auto;
-  max-height: 420px;
+  max-height: 520px;
   padding-right: 4px;
+}
+
+.queue-controls {
+  margin-top: 8px;
 }
 
 .list-item {
@@ -277,5 +328,11 @@ input::placeholder {
   }
   .status-card {
     width: 100%;
+  }
+  .controls {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  .grid {
+    grid-template-columns: 1fr;
   }
 }

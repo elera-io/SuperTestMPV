@@ -1,0 +1,2103 @@
+[
+  {
+    "id": "scn_now9bc_mmwh1tqz",
+    "name": "Tes1",
+    "createdAt": "2026-03-18T20:06:17.819Z",
+    "events": [
+      {
+        "type": "click",
+        "selector": "#flexipage_tab__item",
+        "selectors": [
+          "#flexipage_tab__item",
+          "a[data-label=\"Simulador\"]",
+          "[data-label=\"Simulador\"]"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "flexipage-tabset2",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-tabset.flexipage-tabset",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-tab-bar",
+            "enterShadow": true
+          },
+          {
+            "selector": "#flexipage_tab__item",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 129.390625,
+          "top": 343.890625,
+          "width": 76.9453125,
+          "height": 40
+        },
+        "offset": {
+          "x": 56.609375,
+          "y": 28.109375
+        },
+        "text": "Simulador",
+        "x": 186,
+        "y": 372,
+        "button": 0,
+        "t": 996.1000000014901,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 0,
+        "t": 1872.800000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 145,
+        "t": 2000.699999999255,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 313,
+        "t": 2134,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 406,
+        "t": 2267.300000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 445,
+        "t": 2435.400000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 555,
+        "t": 2567.900000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 750,
+        "t": 2700.300000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 852,
+        "t": 2833.10000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 2966.300000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 0,
+        "scrollLeft": 0,
+        "t": 3452.800000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 3467.5,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 107,
+        "scrollLeft": 0,
+        "t": 3585.900000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 3601.400000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 229,
+        "scrollLeft": 0,
+        "t": 3719.199999999255,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 3734.900000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 297,
+        "scrollLeft": 0,
+        "t": 3851.60000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 3867.60000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 322,
+        "scrollLeft": 0,
+        "t": 3991,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 4001,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 445,
+        "scrollLeft": 0,
+        "t": 4118.900000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 4134.400000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 621,
+        "scrollLeft": 0,
+        "t": 4251.800000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 4267.60000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 723,
+        "scrollLeft": 0,
+        "t": 4385.199999999255,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 4400.900000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 743,
+        "scrollLeft": 0,
+        "t": 4518,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 4534.199999999255,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 829,
+        "scrollLeft": 0,
+        "t": 4651.5,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 4667.60000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 919,
+        "scrollLeft": 0,
+        "t": 4783.5,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 4799.800000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 971,
+        "scrollLeft": 0,
+        "t": 4916.400000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 4933,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 984,
+        "scrollLeft": 0,
+        "t": 5037.60000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 5054.199999999255,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 1010,
+        "scrollLeft": 0,
+        "t": 5171,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 5216.199999999255,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "element",
+        "selector": "div.slds-grid.slds-box",
+        "selectors": [
+          "div.slds-grid.slds-box"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas.slds-grid.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-espelho-de-vendas-apartment-cards",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-grid.slds-box",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 73,
+          "top": 289.890625,
+          "width": 1774,
+          "height": 512
+        },
+        "scrollTop": 1024,
+        "scrollLeft": 0,
+        "t": 5299.60000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#tab-2",
+        "selectors": [
+          "#tab-2"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "#tab-2",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 29,
+          "top": -513.109375,
+          "width": 1862,
+          "height": 1407
+        },
+        "offset": {
+          "x": 178,
+          "y": 1026.109375
+        },
+        "text": "Simulador de vendas NORTIS\nAgora é o momento de apresentar para o cliente as uni",
+        "x": 207,
+        "y": 513,
+        "button": 0,
+        "t": 5746.800000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "button.slds-button.slds-button_brand",
+        "selectors": [
+          "button[title=\"Avançar para etapa seguinte\"]",
+          "[title=\"Avançar para etapa seguinte\"]",
+          "button.slds-button.slds-button_brand"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "div.slds-col.slds-grid:nth-of-type(2) > lightning-button.slds-m-left_x-small:nth-of-type(2)",
+            "enterShadow": true
+          },
+          {
+            "selector": "button.slds-button.slds-button_brand",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 1794.03125,
+          "top": 816.3544311523438,
+          "width": 84.96875,
+          "height": 32
+        },
+        "offset": {
+          "x": 22.96875,
+          "y": 19.64556884765625
+        },
+        "text": "Avançar para etapa seguinte",
+        "x": 1817,
+        "y": 836,
+        "button": 0,
+        "t": 7105.60000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 612.5,
+        "t": 7136.199999999255,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 7580.10000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 898,
+        "t": 8220.5,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 924,
+        "t": 8352,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-734",
+        "selectors": [
+          "#input-734"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(3) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-734",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 414.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 65.46875,
+          "y": 16.515625
+        },
+        "text": "",
+        "x": 911,
+        "y": 431,
+        "button": 0,
+        "t": 9097.400000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-734",
+        "selectors": [
+          "#input-734"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(3) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-734",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 414.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 65.46875,
+          "y": 16.515625
+        },
+        "text": "",
+        "x": 911,
+        "y": 431,
+        "button": 0,
+        "t": 9297.800000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "double-click",
+        "selector": "#input-734",
+        "selectors": [
+          "#input-734"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(3) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-734",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 414.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 65.46875,
+          "y": 16.515625
+        },
+        "text": "",
+        "x": 911,
+        "y": 431,
+        "button": 0,
+        "t": 9299.5,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-765",
+        "selectors": [
+          "#input-765"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(4) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-765",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 488.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 83.46875,
+          "y": 4.515625
+        },
+        "text": "",
+        "x": 929,
+        "y": 493,
+        "button": 0,
+        "t": 11172.300000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-765",
+        "selectors": [
+          "#input-765"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(4) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-765",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 488.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 83.46875,
+          "y": 4.515625
+        },
+        "text": "",
+        "x": 929,
+        "y": 493,
+        "button": 0,
+        "t": 11344.300000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "double-click",
+        "selector": "#input-765",
+        "selectors": [
+          "#input-765"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(4) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-765",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 488.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 83.46875,
+          "y": 4.515625
+        },
+        "text": "",
+        "x": 929,
+        "y": 493,
+        "button": 0,
+        "t": 11345.800000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-765",
+        "selectors": [
+          "#input-765"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(4) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-765",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 488.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 83.46875,
+          "y": 4.515625
+        },
+        "text": "",
+        "x": 929,
+        "y": 493,
+        "button": 0,
+        "t": 11521.400000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "label.slds-form-element__label.slds-no-flex",
+        "selectors": [
+          "label.slds-form-element__label.slds-no-flex"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(5) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "label.slds-form-element__label.slds-no-flex",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 539.484375,
+          "width": 109.7890625,
+          "height": 19
+        },
+        "offset": {
+          "x": 90.46875,
+          "y": 8.515625
+        },
+        "text": "Valor da parcela",
+        "x": 936,
+        "y": 548,
+        "button": 0,
+        "t": 13047.900000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-796",
+        "selectors": [
+          "#input-796"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(5) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-796",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 562.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 90.46875,
+          "y": -14.484375
+        },
+        "text": "",
+        "x": 936,
+        "y": 548,
+        "button": 0,
+        "t": 13052.900000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-796",
+        "selectors": [
+          "#input-796"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(5) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-796",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 562.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 83.46875,
+          "y": 6.515625
+        },
+        "text": "",
+        "x": 929,
+        "y": 569,
+        "button": 0,
+        "t": 13730.699999999255,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-796",
+        "selectors": [
+          "#input-796"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(5) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-796",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 562.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 83.46875,
+          "y": 6.515625
+        },
+        "text": "",
+        "x": 929,
+        "y": 569,
+        "button": 0,
+        "t": 13881.400000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "double-click",
+        "selector": "#input-796",
+        "selectors": [
+          "#input-796"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(5) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-796",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 562.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 83.46875,
+          "y": 6.515625
+        },
+        "text": "",
+        "x": 929,
+        "y": 569,
+        "button": 0,
+        "t": 13883,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-796",
+        "selectors": [
+          "#input-796"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(5) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-796",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 845.53125,
+          "top": 562.484375,
+          "width": 182.0703125,
+          "height": 32
+        },
+        "offset": {
+          "x": 83.46875,
+          "y": 6.515625
+        },
+        "text": "",
+        "x": 929,
+        "y": 569,
+        "button": 0,
+        "t": 14067.10000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#tab-2",
+        "selectors": [
+          "#tab-2"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "#tab-2",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 29,
+          "top": -542.109375,
+          "width": 1862,
+          "height": 1584.59375
+        },
+        "offset": {
+          "x": 814,
+          "y": 1282.109375
+        },
+        "text": "Simulador de vendas NORTIS\nAgora é o momento de apresentar para o cliente as uni",
+        "x": 843,
+        "y": 740,
+        "button": 0,
+        "t": 15771.10000000149,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 927,
+        "t": 17037,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "scroll",
+        "targetType": "window",
+        "x": 0,
+        "y": 988,
+        "t": 17166.300000000745,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "button.slds-button.slds-button_icon",
+        "selectors": [
+          "button[title=\"Adicionar nova condição\"]",
+          "[title=\"Adicionar nova condição\"]",
+          "button.slds-button.slds-button_icon"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-button-icon",
+            "enterShadow": true
+          },
+          {
+            "selector": "button.slds-button.slds-button_icon",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 944,
+          "top": 593.5924072265625,
+          "width": 32,
+          "height": 32
+        },
+        "offset": {
+          "x": 14,
+          "y": 18.4075927734375
+        },
+        "text": "Adicionar nova condição",
+        "x": 958,
+        "y": 612,
+        "button": 0,
+        "t": 17714.5,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "button.slds-button.slds-button_icon",
+        "selectors": [
+          "button[title=\"Adicionar nova condição\"]",
+          "[title=\"Adicionar nova condição\"]",
+          "button.slds-button.slds-button_icon"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-button-icon",
+            "enterShadow": true
+          },
+          {
+            "selector": "button.slds-button.slds-button_icon",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 944,
+          "top": 668.1364135742188,
+          "width": 32,
+          "height": 32
+        },
+        "offset": {
+          "x": 14,
+          "y": 22.86358642578125
+        },
+        "text": "Adicionar nova condição",
+        "x": 958,
+        "y": 691,
+        "button": 0,
+        "t": 18559.900000002235,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      },
+      {
+        "type": "click",
+        "selector": "#input-944",
+        "selectors": [
+          "#input-944"
+        ],
+        "shadowPath": [
+          {
+            "selector": "one-record-home-flexipage2",
+            "enterShadow": true
+          },
+          {
+            "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-de-vendas",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao.slds-col.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-tela-negociacao-proposta-cliente",
+            "enterShadow": true
+          },
+          {
+            "selector": "c-simulador-data-table.slds-size_1-of-1",
+            "enterShadow": true
+          },
+          {
+            "selector": "tr.slds-hint-parent:nth-of-type(7) > td:nth-of-type(6) > div > lightning-input.wrap-error-text.slds-form-element",
+            "enterShadow": true
+          },
+          {
+            "selector": "lightning-primitive-input-simple",
+            "enterShadow": true
+          },
+          {
+            "selector": "#input-944",
+            "enterShadow": false
+          }
+        ],
+        "rect": {
+          "left": 892.90625,
+          "top": 593.484375,
+          "width": 170.453125,
+          "height": 32
+        },
+        "offset": {
+          "x": 61.09375,
+          "y": 27.515625
+        },
+        "text": "",
+        "x": 954,
+        "y": 621,
+        "button": 0,
+        "t": 19564.5,
+        "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+        "framePath": []
+      }
+    ],
+    "duration": 19564.5,
+    "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2"
+  }
+]

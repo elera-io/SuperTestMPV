@@ -10,21 +10,29 @@ const stopBtn = document.getElementById('stopBtn');
 const exportBtn = document.getElementById('exportBtn');
 const closeBtn = document.getElementById('closeBtn');
 const replayLastBtn = document.getElementById('replayLastBtn');
-const runQueueBtn = document.getElementById('runQueueBtn');
 const saveScenarioBtn = document.getElementById('saveScenarioBtn');
 const openUrlBtn = document.getElementById('openUrlBtn');
+const exportScenariosBtn = document.getElementById('exportScenariosBtn');
+const importScenariosBtn = document.getElementById('importScenariosBtn');
+const importScenariosInput = document.getElementById('importScenariosInput');
 const replayUrlInput = document.getElementById('replayUrl');
+const queueRunBtn = document.getElementById('queueRunBtn');
+const queuePauseBtn = document.getElementById('queuePauseBtn');
+const queueResumeBtn = document.getElementById('queueResumeBtn');
 
 const urlInput = document.getElementById('urlInput');
 const scenarioNameInput = document.getElementById('scenarioName');
 const eventsList = document.getElementById('eventsList');
-const scenariosList = document.getElementById('scenariosList');
+const savedScenariosList = document.getElementById('savedScenariosList');
+const queueList = document.getElementById('queueList');
 
 const state = {
   status: 'Idle',
   eventCount: 0,
   events: [],
-  scenarios: [],
+  savedScenarios: [],
+  queue: [],
+  queueStatus: { running: false, paused: false, cursor: 0 },
   lastRecording: null,
 };
 
@@ -75,8 +83,16 @@ const updateButtons = () => {
 
   exportBtn.disabled = !state.lastRecording;
   replayLastBtn.disabled = !state.lastRecording || isRecording || isPaused || isReplaying;
-  runQueueBtn.disabled = state.scenarios.length === 0 || isRecording || isPaused || isReplaying;
   saveScenarioBtn.disabled = !state.lastRecording;
+  if (exportScenariosBtn) exportScenariosBtn.disabled = state.savedScenarios.length === 0;
+
+  const queueRunning = state.queueStatus?.running;
+  const queuePaused = state.queueStatus?.paused;
+  if (queueRunBtn) queueRunBtn.disabled = queueRunning || state.queue.length === 0 || isRecording || isPaused;
+  if (queuePauseBtn) queuePauseBtn.disabled = !queueRunning;
+  if (queueResumeBtn) {
+    queueResumeBtn.disabled = !queuePaused || queueRunning || state.queue.length === 0 || isRecording || isPaused;
+  }
 };
 
 const renderEvents = () => {
@@ -101,30 +117,57 @@ const renderEvents = () => {
   });
 };
 
-const renderScenarios = () => {
-  scenariosList.innerHTML = '';
-  if (!state.scenarios.length) {
+const renderSavedScenarios = () => {
+  savedScenariosList.innerHTML = '';
+  if (!state.savedScenarios.length) {
     const empty = document.createElement('div');
     empty.className = 'list-item';
-    empty.textContent = 'Fila vazia. Salve cenários para encadear a execução.';
-    scenariosList.appendChild(empty);
+    empty.textContent = 'Nenhum cenário salvo ainda.';
+    savedScenariosList.appendChild(empty);
     return;
   }
 
-  state.scenarios.forEach((scenario, index) => {
+  state.savedScenarios.forEach((scenario) => {
     const item = document.createElement('div');
     item.className = 'list-item';
     item.innerHTML = `
-      <div class="title">${index + 1}. ${scenario.name}</div>
+      <div class="title">${scenario.name}</div>
       <div class="meta">${scenario.eventCount} eventos · ${formatDuration(scenario.duration)}</div>
       <div class="scenario-actions">
-        <button data-action="up" data-id="${scenario.id}">Subir</button>
-        <button data-action="down" data-id="${scenario.id}">Descer</button>
         <button data-action="run" data-id="${scenario.id}">Executar</button>
+        <button data-action="queue" data-id="${scenario.id}">Enviar à fila</button>
+        <button data-action="export" data-id="${scenario.id}">Exportar</button>
+        <button data-action="rename" data-id="${scenario.id}">Renomear</button>
         <button data-action="delete" data-id="${scenario.id}">Remover</button>
       </div>
     `;
-    scenariosList.appendChild(item);
+    savedScenariosList.appendChild(item);
+  });
+};
+
+const renderQueue = () => {
+  queueList.innerHTML = '';
+  if (!state.queue.length) {
+    const empty = document.createElement('div');
+    empty.className = 'list-item';
+    empty.textContent = 'Fila vazia. Envie cenários para executar em sequência.';
+    queueList.appendChild(empty);
+    return;
+  }
+
+  state.queue.forEach((item, index) => {
+    const row = document.createElement('div');
+    row.className = 'list-item';
+    row.innerHTML = `
+      <div class="title">${index + 1}. ${item.name}</div>
+      <div class="meta">${item.eventCount} eventos · ${formatDuration(item.duration)}</div>
+      <div class="scenario-actions">
+        <button data-action="up" data-id="${item.id}">Subir</button>
+        <button data-action="down" data-id="${item.id}">Descer</button>
+        <button data-action="remove" data-id="${item.id}">Remover</button>
+      </div>
+    `;
+    queueList.appendChild(row);
   });
 };
 
@@ -132,7 +175,8 @@ const render = () => {
   updateStatus();
   updateButtons();
   renderEvents();
-  renderScenarios();
+  renderSavedScenarios();
+  renderQueue();
 };
 
 const apiRequest = async (url, options = {}) => {
@@ -162,6 +206,33 @@ const downloadRecording = async () => {
   anchor.click();
   anchor.remove();
   URL.revokeObjectURL(url);
+};
+
+const downloadScenarios = async () => {
+  const response = await apiRequest('/api/scenarios/export');
+  const blob = await response.blob();
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const fileName = match ? match[1] : 'scenarios.json';
+
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+};
+
+const importScenarios = async (file) => {
+  if (!file) return;
+  const text = await file.text();
+  const payload = JSON.parse(text);
+  await apiRequest('/api/scenarios/import', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 };
 
 const normalizeUrl = (value) => {
@@ -195,6 +266,28 @@ exportBtn.addEventListener('click', async () => {
   await downloadRecording();
 });
 
+if (exportScenariosBtn) {
+  exportScenariosBtn.addEventListener('click', async () => {
+    await downloadScenarios();
+  });
+}
+
+if (importScenariosBtn && importScenariosInput) {
+  importScenariosBtn.addEventListener('click', () => {
+    importScenariosInput.click();
+  });
+
+  importScenariosInput.addEventListener('change', async () => {
+    const file = importScenariosInput.files ? importScenariosInput.files[0] : null;
+    if (!file) return;
+    try {
+      await importScenarios(file);
+    } finally {
+      importScenariosInput.value = '';
+    }
+  });
+}
+
 closeBtn.addEventListener('click', async () => {
   await apiRequest('/api/session/close', { method: 'POST' });
 });
@@ -207,13 +300,31 @@ replayLastBtn.addEventListener('click', async () => {
   });
 });
 
-runQueueBtn.addEventListener('click', async () => {
-  const overrideUrl = getReplayUrlOverride();
-  await apiRequest('/api/queue/run', {
-    method: 'POST',
-    body: JSON.stringify({ overrideUrl }),
+if (queueRunBtn) {
+  queueRunBtn.addEventListener('click', async () => {
+    const overrideUrl = getReplayUrlOverride();
+    await apiRequest('/api/queue/run', {
+      method: 'POST',
+      body: JSON.stringify({ overrideUrl }),
+    });
   });
-});
+}
+
+if (queuePauseBtn) {
+  queuePauseBtn.addEventListener('click', async () => {
+    await apiRequest('/api/queue/pause', { method: 'POST' });
+  });
+}
+
+if (queueResumeBtn) {
+  queueResumeBtn.addEventListener('click', async () => {
+    const overrideUrl = getReplayUrlOverride();
+    await apiRequest('/api/queue/resume', {
+      method: 'POST',
+      body: JSON.stringify({ overrideUrl }),
+    });
+  });
+}
 
 saveScenarioBtn.addEventListener('click', async () => {
   const name = scenarioNameInput.value.trim();
@@ -233,19 +344,12 @@ openUrlBtn.addEventListener('click', async () => {
   });
 });
 
-scenariosList.addEventListener('click', async (event) => {
+savedScenariosList.addEventListener('click', async (event) => {
   const button = event.target.closest('button');
   if (!button) return;
   const id = button.dataset.id;
   const action = button.dataset.action;
   if (!id || !action) return;
-
-  if (action === 'up' || action === 'down') {
-    await apiRequest(`/api/scenarios/${id}/move`, {
-      method: 'POST',
-      body: JSON.stringify({ direction: action }),
-    });
-  }
 
   if (action === 'run') {
     const overrideUrl = getReplayUrlOverride();
@@ -255,8 +359,61 @@ scenariosList.addEventListener('click', async (event) => {
     });
   }
 
+  if (action === 'queue') {
+    await apiRequest('/api/queue/add', {
+      method: 'POST',
+      body: JSON.stringify({ scenarioId: id }),
+    });
+  }
+
+  if (action === 'export') {
+    const response = await apiRequest(`/api/scenarios/${id}/export`);
+    const blob = await response.blob();
+    const disposition = response.headers.get('Content-Disposition') || '';
+    const match = disposition.match(/filename="?([^";]+)"?/i);
+    const fileName = match ? match[1] : 'scenario.json';
+
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  if (action === 'rename') {
+    const current = state.savedScenarios.find((item) => item.id === id);
+    const name = window.prompt('Novo nome do cenário:', current ? current.name : '');
+    if (!name) return;
+    await apiRequest(`/api/scenarios/${id}/rename`, {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    });
+  }
+
   if (action === 'delete') {
     await apiRequest(`/api/scenarios/${id}`, { method: 'DELETE' });
+  }
+});
+
+queueList.addEventListener('click', async (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+  if (!id || !action) return;
+
+  if (action === 'up' || action === 'down') {
+    await apiRequest(`/api/queue/${id}/move`, {
+      method: 'POST',
+      body: JSON.stringify({ direction: action }),
+    });
+  }
+
+  if (action === 'remove') {
+    await apiRequest(`/api/queue/${id}`, { method: 'DELETE' });
   }
 });
 

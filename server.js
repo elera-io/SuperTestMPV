@@ -13,6 +13,8 @@ const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
 const PROFILE_DIR = path.join(__dirname, '.user-data', 'chrome-profile');
+const DATA_DIR = path.join(__dirname, '.data');
+const SCENARIOS_FILE = path.join(DATA_DIR, 'scenarios.json');
 const SESSION_FILES = [
   path.join(PROFILE_DIR, 'Default', 'Current Session'),
   path.join(PROFILE_DIR, 'Default', 'Current Tabs'),
@@ -25,12 +27,88 @@ const state = {
   eventCount: 0,
   currentRecording: null,
   lastRecording: null,
-  scenarios: [],
+  savedScenarios: [],
+  queue: [],
+  queueRunning: false,
+  queuePaused: false,
+  queueCursor: 0,
   browser: null,
   page: null,
   recordingEnabled: false,
-  replaying: false,
 };
+
+const ensureDataDir = () => {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+};
+
+const loadScenarios = () => {
+  try {
+    if (!fs.existsSync(SCENARIOS_FILE)) return;
+    const raw = fs.readFileSync(SCENARIOS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    const savedList = Array.isArray(parsed)
+      ? parsed
+      : parsed?.savedScenarios || parsed?.scenarios;
+    const queueList = parsed?.queue;
+    if (!Array.isArray(savedList)) return;
+    state.savedScenarios = savedList
+      .filter((item) => item && Array.isArray(item.events))
+      .map((item, index) => ({
+        id: item.id || generateId('scn'),
+        name: item.name || `Cenário ${index + 1}`,
+        createdAt: item.createdAt || nowIso(),
+        events: item.events || [],
+        duration: item.duration || 0,
+        startUrl: item.startUrl || null,
+      }));
+    if (Array.isArray(queueList)) {
+      state.queue = queueList
+        .filter((item) => item && (item.scenarioId || item.scenario))
+        .map((item) => ({
+          id: item.id || generateId('q'),
+          scenarioId: item.scenarioId || item.scenario?.id || null,
+          name: item.name || item.scenario?.name || 'Cenário',
+          duration: item.duration || item.scenario?.duration || 0,
+          eventCount: item.eventCount || item.scenario?.events?.length || 0,
+        }))
+        .filter((item) => item.scenarioId);
+    }
+  } catch (error) {
+    // ignore invalid files
+  }
+};
+
+const saveScenarios = () => {
+  ensureDataDir();
+  fs.writeFileSync(
+    SCENARIOS_FILE,
+    JSON.stringify(
+      {
+        savedScenarios: state.savedScenarios,
+        queue: state.queue,
+      },
+      null,
+      2
+    )
+  );
+};
+
+const findScenario = (id) => state.savedScenarios.find((scenario) => scenario.id === id);
+const scenarioSummary = (scenario) => ({
+  id: scenario.id,
+  name: scenario.name,
+  createdAt: scenario.createdAt,
+  duration: scenario.duration,
+  eventCount: scenario.events.length,
+});
+
+const queueItemFromScenario = (scenario) => ({
+  id: generateId('q'),
+  scenarioId: scenario.id,
+  name: scenario.name,
+  duration: scenario.duration,
+  eventCount: scenario.events.length,
+});
 
 const recorderScript = `(() => {
   if (window.__recorderInstalled) return;
@@ -480,6 +558,8 @@ const nowIso = () => new Date().toISOString();
 const generateId = (prefix) => `${prefix}_${Math.random().toString(36).slice(2, 8)}_${Date.now().toString(36)}`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+loadScenarios();
+
 const serializeState = () => ({
   status: state.status,
   eventCount: state.eventCount,
@@ -493,13 +573,19 @@ const serializeState = () => ({
         eventCount: state.lastRecording.events.length,
       }
     : null,
-  scenarios: state.scenarios.map((scenario) => ({
-    id: scenario.id,
-    name: scenario.name,
-    createdAt: scenario.createdAt,
-    duration: scenario.duration,
-    eventCount: scenario.events.length,
+  savedScenarios: state.savedScenarios.map((scenario) => scenarioSummary(scenario)),
+  queue: state.queue.map((item) => ({
+    id: item.id,
+    scenarioId: item.scenarioId,
+    name: item.name,
+    duration: item.duration,
+    eventCount: item.eventCount,
   })),
+  queueStatus: {
+    running: state.queueRunning,
+    paused: state.queuePaused,
+    cursor: state.queueCursor,
+  },
 });
 
 const broadcast = (payload) => {
@@ -995,14 +1081,34 @@ const replayRecording = async (recording, options = {}) => {
 };
 
 const runQueue = async (overrideUrl) => {
-  if (state.replaying) return;
-  state.replaying = true;
+  if (state.queueRunning) return;
+  if (!state.queue.length) return;
 
-  for (const scenario of state.scenarios) {
-    await replayRecording(scenario, { overrideUrl });
+  if (state.queueCursor >= state.queue.length) state.queueCursor = 0;
+  state.queueRunning = true;
+  state.queuePaused = false;
+  broadcastState();
+
+  for (let i = state.queueCursor; i < state.queue.length; i += 1) {
+    const item = state.queue[i];
+    const scenario = findScenario(item.scenarioId);
+    state.queueCursor = i;
+    broadcastState();
+
+    if (scenario) {
+      await replayRecording(scenario, { overrideUrl });
+    }
+
+    state.queueCursor = i + 1;
+    if (state.queuePaused) break;
   }
 
-  state.replaying = false;
+  if (!state.queuePaused || state.queueCursor >= state.queue.length) {
+    state.queueCursor = 0;
+  }
+
+  state.queueRunning = false;
+  broadcastState();
 };
 
 wss.on('connection', (ws) => {
@@ -1132,13 +1238,14 @@ app.post('/api/scenarios/save', async (req, res) => {
 
   const scenario = {
     id: generateId('scn'),
-    name: name || `Cenário ${state.scenarios.length + 1}`,
+    name: name || `Cenário ${state.savedScenarios.length + 1}`,
     createdAt: nowIso(),
     events: [...state.lastRecording.events],
     duration: state.lastRecording.duration,
     startUrl: state.lastRecording.startUrl,
   };
-  state.scenarios.push(scenario);
+  state.savedScenarios.push(scenario);
+  saveScenarios();
   broadcastState();
   return res.json({ ok: true });
 });
@@ -1146,20 +1253,21 @@ app.post('/api/scenarios/save', async (req, res) => {
 app.post('/api/scenarios/:id/move', async (req, res) => {
   const { id } = req.params;
   const direction = req.body?.direction;
-  const index = state.scenarios.findIndex((scenario) => scenario.id === id);
+  const index = state.savedScenarios.findIndex((scenario) => scenario.id === id);
   if (index === -1) return res.status(404).json({ error: 'Cenário não encontrado.' });
 
   const newIndex = direction === 'up' ? index - 1 : index + 1;
-  if (newIndex < 0 || newIndex >= state.scenarios.length) return res.json({ ok: true });
+  if (newIndex < 0 || newIndex >= state.savedScenarios.length) return res.json({ ok: true });
 
-  const [item] = state.scenarios.splice(index, 1);
-  state.scenarios.splice(newIndex, 0, item);
+  const [item] = state.savedScenarios.splice(index, 1);
+  state.savedScenarios.splice(newIndex, 0, item);
+  saveScenarios();
   broadcastState();
   return res.json({ ok: true });
 });
 
 app.post('/api/scenarios/:id/run', async (req, res) => {
-  const scenario = state.scenarios.find((item) => item.id === req.params.id);
+  const scenario = state.savedScenarios.find((item) => item.id === req.params.id);
   if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
 
   const overrideUrl = req.body?.overrideUrl;
@@ -1171,11 +1279,109 @@ app.post('/api/scenarios/:id/run', async (req, res) => {
   return res.json({ ok: true });
 });
 
+app.post('/api/scenarios/:id/rename', async (req, res) => {
+  const scenario = state.savedScenarios.find((item) => item.id === req.params.id);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+  const name = String(req.body?.name || '').trim();
+  if (!name) return res.status(400).json({ error: 'Nome inválido.' });
+  scenario.name = name;
+  state.queue.forEach((item) => {
+    if (item.scenarioId === scenario.id) item.name = name;
+  });
+  saveScenarios();
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.get('/api/scenarios/:id/export', async (req, res) => {
+  const scenario = state.savedScenarios.find((item) => item.id === req.params.id);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+  const safeName = scenario.name ? scenario.name.replace(/[^a-z0-9-_]+/gi, '_') : 'scenario';
+  const fileName = `${safeName}-${scenario.id}.json`;
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+  return res.send(JSON.stringify(scenario, null, 2));
+});
+
 app.delete('/api/scenarios/:id', async (req, res) => {
-  const index = state.scenarios.findIndex((scenario) => scenario.id === req.params.id);
+  const index = state.savedScenarios.findIndex((scenario) => scenario.id === req.params.id);
   if (index === -1) return res.status(404).json({ error: 'Cenário não encontrado.' });
 
-  state.scenarios.splice(index, 1);
+  const [removed] = state.savedScenarios.splice(index, 1);
+  if (removed) {
+    state.queue = state.queue.filter((item) => item.scenarioId !== removed.id);
+    if (state.queueCursor > state.queue.length) state.queueCursor = 0;
+  }
+  saveScenarios();
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.get('/api/scenarios/export', async (req, res) => {
+  const fileName = `scenarios-${Date.now()}.json`;
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+  return res.send(JSON.stringify({ scenarios: state.savedScenarios }, null, 2));
+});
+
+app.post('/api/scenarios/import', async (req, res) => {
+  const payload = req.body;
+  const list = Array.isArray(payload) ? payload : payload?.scenarios;
+  if (!Array.isArray(list)) return res.status(400).json({ error: 'Formato inválido.' });
+
+  state.savedScenarios = list
+    .filter((item) => item && Array.isArray(item.events))
+    .map((item, index) => ({
+      id: item.id || generateId('scn'),
+      name: item.name || `Cenário ${index + 1}`,
+      createdAt: item.createdAt || nowIso(),
+      events: item.events || [],
+      duration: item.duration || 0,
+      startUrl: item.startUrl || null,
+    }));
+  state.queue = [];
+  state.queueCursor = 0;
+  state.queuePaused = false;
+  state.queueRunning = false;
+
+  saveScenarios();
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.post('/api/queue/add', async (req, res) => {
+  const scenarioId = String(req.body?.scenarioId || '').trim();
+  const scenario = findScenario(scenarioId);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+  const item = queueItemFromScenario(scenario);
+  state.queue.push(item);
+  saveScenarios();
+  broadcastState();
+  return res.json({ ok: true, item });
+});
+
+app.post('/api/queue/:id/move', async (req, res) => {
+  const { id } = req.params;
+  const direction = req.body?.direction;
+  const index = state.queue.findIndex((item) => item.id === id);
+  if (index === -1) return res.status(404).json({ error: 'Item não encontrado.' });
+
+  const newIndex = direction === 'up' ? index - 1 : index + 1;
+  if (newIndex < 0 || newIndex >= state.queue.length) return res.json({ ok: true });
+
+  const [item] = state.queue.splice(index, 1);
+  state.queue.splice(newIndex, 0, item);
+  saveScenarios();
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.delete('/api/queue/:id', async (req, res) => {
+  const index = state.queue.findIndex((item) => item.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: 'Item não encontrado.' });
+  state.queue.splice(index, 1);
+  if (state.queueCursor > state.queue.length) state.queueCursor = 0;
+  saveScenarios();
   broadcastState();
   return res.json({ ok: true });
 });
@@ -1184,7 +1390,26 @@ app.post('/api/queue/run', async (req, res) => {
   const overrideUrl = req.body?.overrideUrl;
   runQueue(overrideUrl).catch(() => {
     state.status = 'Idle';
-    state.replaying = false;
+    state.queueRunning = false;
+    broadcastState();
+  });
+  return res.json({ ok: true });
+});
+
+app.post('/api/queue/pause', async (req, res) => {
+  if (!state.queueRunning) return res.json({ ok: true });
+  state.queuePaused = true;
+  broadcastState();
+  return res.json({ ok: true });
+});
+
+app.post('/api/queue/resume', async (req, res) => {
+  if (state.queueRunning) return res.json({ ok: true });
+  state.queuePaused = false;
+  const overrideUrl = req.body?.overrideUrl;
+  runQueue(overrideUrl).catch(() => {
+    state.status = 'Idle';
+    state.queueRunning = false;
     broadcastState();
   });
   return res.json({ ok: true });

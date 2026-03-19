@@ -29,6 +29,7 @@ const scenarioInputsSave = document.getElementById('scenarioInputsSave');
 const urlInput = document.getElementById('urlInput');
 const scenarioNameInput = document.getElementById('scenarioName');
 const eventsList = document.getElementById('eventsList');
+const replayLogList = document.getElementById('replayLogList');
 const savedScenariosList = document.getElementById('savedScenariosList');
 const queueList = document.getElementById('queueList');
 
@@ -36,6 +37,7 @@ const state = {
   status: 'Idle',
   eventCount: 0,
   events: [],
+  replayLog: [],
   savedScenarios: [],
   queue: [],
   queueStatus: { running: false, paused: false, cursor: 0 },
@@ -60,6 +62,7 @@ const formatDuration = (ms) => {
   const seconds = Math.max(0, Math.round(ms / 100) / 10);
   return `${seconds}s`;
 };
+const formatMs = (value) => `${Math.max(0, Math.round(Number(value) || 0))}ms`;
 
 const formatEvent = (event) => {
   const title = `${event.type}`;
@@ -69,6 +72,90 @@ const formatEvent = (event) => {
     : '';
   const time = typeof event.t === 'number' ? `${(event.t / 1000).toFixed(2)}s` : '';
   return { title, detail, value, time };
+};
+
+const formatReplayLogEntry = (entry) => {
+  if (!entry) return { title: 'Registro inválido', detail: '' };
+  const indexLabel =
+    entry.eventIndex && entry.totalEvents ? `${entry.eventIndex}/${entry.totalEvents}` : '';
+
+  if (entry.type === 'session') {
+    if (entry.stage === 'start') {
+      return {
+        title: `Replay iniciado${entry.recordingName ? `: ${entry.recordingName}` : ''}`,
+        detail: `${entry.totalEvents || 0} ações`,
+      };
+    }
+    return {
+      title: 'Replay finalizado',
+      detail: `Tempo total: ${formatMs(entry.totalMs)}`,
+    };
+  }
+
+  if (entry.type === 'pause-between-actions') {
+    const parts = [
+      `Planejado: ${formatMs(entry.targetMs)}`,
+      `Aguardado: ${formatMs(entry.waitMs)}`,
+    ];
+    if (entry.queuePauseMs) parts.push(`Pausa da fila: ${formatMs(entry.queuePauseMs)}`);
+    return {
+      title: `Pausa antes da ação ${indexLabel || ''}`.trim(),
+      detail: parts.join(' · '),
+    };
+  }
+
+  if (entry.type === 'queue-pause') {
+    return {
+      title:
+        entry.stage === 'start'
+          ? `Fila pausada${indexLabel ? ` na ação ${indexLabel}` : ''}`
+          : `Fila retomada${indexLabel ? ` na ação ${indexLabel}` : ''}`,
+      detail: entry.stage === 'end' ? `Duração da pausa: ${formatMs(entry.pausedMs)}` : 'Aguardando retomada',
+    };
+  }
+
+  if (entry.type === 'navigation') {
+    return {
+      title:
+        entry.phase === 'start'
+          ? 'Navegação inicial'
+          : `Navegação antes da ação ${indexLabel || ''}`.trim(),
+      detail: `${entry.url || 'URL não informada'} · ${formatMs(entry.durationMs)}`,
+    };
+  }
+
+  if (entry.type === 'queue-control') {
+    return {
+      title: entry.action === 'pause-requested' ? 'Solicitação de pausa da fila' : 'Solicitação de retomada da fila',
+      detail: 'Comando recebido no painel.',
+    };
+  }
+
+  if (entry.type === 'error') {
+    return {
+      title: 'Erro no replay',
+      detail: entry.message || 'Falha inesperada.',
+    };
+  }
+
+  if (entry.type === 'action') {
+    const details = [
+      `Espera: ${formatMs(entry.waitMs)}`,
+      `Execução: ${formatMs(entry.executionMs)}`,
+      `Total: ${formatMs(entry.totalActionMs)}`,
+    ];
+    if (entry.navigationMs) details.push(`Navegação: ${formatMs(entry.navigationMs)}`);
+    if (entry.queuePauseMs) details.push(`Pausa fila: ${formatMs(entry.queuePauseMs)}`);
+    return {
+      title: `Ação ${indexLabel || ''} · ${entry.eventType || 'evento'}`.trim(),
+      detail: details.join(' · '),
+    };
+  }
+
+  return {
+    title: entry.type || 'Registro',
+    detail: '',
+  };
 };
 
 const updateStatus = () => {
@@ -231,6 +318,30 @@ const renderEvents = () => {
   });
 };
 
+const renderReplayLog = () => {
+  if (!replayLogList) return;
+  replayLogList.innerHTML = '';
+  if (!state.replayLog || !state.replayLog.length) {
+    const empty = document.createElement('div');
+    empty.className = 'list-item';
+    empty.textContent = 'Sem logs de replay no momento.';
+    replayLogList.appendChild(empty);
+    return;
+  }
+
+  [...state.replayLog].reverse().forEach((entry) => {
+    const item = document.createElement('div');
+    item.className = 'list-item';
+    const { title, detail } = formatReplayLogEntry(entry);
+    const timestamp = entry.at ? new Date(entry.at).toLocaleTimeString() : '';
+    item.innerHTML = `
+      <div class="title">${escapeHtml(title || 'Evento')}</div>
+      <div class="meta">${escapeHtml([timestamp, detail].filter(Boolean).join(' · '))}</div>
+    `;
+    replayLogList.appendChild(item);
+  });
+};
+
 const renderSavedScenarios = () => {
   savedScenariosList.innerHTML = '';
   if (!state.savedScenarios.length) {
@@ -297,6 +408,7 @@ const render = () => {
   updateStatus();
   updateButtons();
   renderEvents();
+  renderReplayLog();
   renderSavedScenarios();
   renderQueue();
 };
@@ -621,6 +733,12 @@ ws.addEventListener('message', (event) => {
   if (message.type === 'state') {
     Object.assign(state, message.state);
     render();
+    return;
+  }
+
+  if (message.type === 'replay-log') {
+    state.replayLog = [...(state.replayLog || []), message.entry].slice(-300);
+    renderReplayLog();
     return;
   }
 

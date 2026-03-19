@@ -27,6 +27,7 @@ const state = {
   eventCount: 0,
   currentRecording: null,
   lastRecording: null,
+  replayLog: [],
   savedScenarios: [],
   queue: [],
   queueRunning: false,
@@ -276,6 +277,51 @@ const recorderScript = `(() => {
     return fallback;
   };
 
+  const getOptionContext = (event) => {
+    const path = event && event.composedPath ? event.composedPath() : [];
+    let optionNode = null;
+    let valueNode = null;
+    let listboxId = null;
+
+    for (const node of path) {
+      if (!node || node.nodeType !== 1) continue;
+      const role = node.getAttribute && node.getAttribute('role');
+      if (!optionNode && role === 'option') optionNode = node;
+      if (!valueNode && node.getAttribute && node.getAttribute('data-value')) valueNode = node;
+      if (!listboxId && role === 'listbox') listboxId = node.id || null;
+      if (optionNode && valueNode && listboxId) break;
+    }
+
+    const baseNode = optionNode || valueNode;
+    if (!baseNode) return null;
+
+    let optionValue = null;
+    if (valueNode && valueNode.getAttribute) {
+      optionValue = valueNode.getAttribute('data-value') || null;
+    }
+    if (!optionValue && baseNode.getAttribute) {
+      optionValue = baseNode.getAttribute('data-value') || null;
+    }
+    if (!optionValue && baseNode.dataset) {
+      optionValue = baseNode.dataset.value || baseNode.dataset.id || null;
+    }
+
+    let optionLabel = null;
+    if (baseNode.getAttribute) {
+      optionLabel = baseNode.getAttribute('aria-label') || baseNode.getAttribute('title') || null;
+    }
+    if (!optionLabel) {
+      optionLabel = (baseNode.innerText || baseNode.textContent || '').trim() || null;
+    }
+
+    return {
+      option: baseNode,
+      optionValue,
+      optionLabel,
+      listboxId,
+    };
+  };
+
   const getInputTarget = (event) => {
     const path = event && event.composedPath ? event.composedPath() : [];
     for (const node of path) {
@@ -478,7 +524,10 @@ const recorderScript = `(() => {
 
   const onClick = (event) => {
     if (isReplayCursor(event.target)) return;
-    const target = getClickableTarget(event);
+    if (!markEventOnce(event, 'click')) return;
+    if (event.detail && event.detail > 1) return;
+    const optionContext = getOptionContext(event);
+    const target = optionContext && optionContext.option ? optionContext.option : getClickableTarget(event);
     if (!target) return;
 
     const rect = target.getBoundingClientRect();
@@ -504,12 +553,18 @@ const recorderScript = `(() => {
       x: event.clientX,
       y: event.clientY,
       button: event.button,
+      optionValue: optionContext ? optionContext.optionValue : null,
+      optionLabel: optionContext ? optionContext.optionLabel : null,
+      listboxId: optionContext ? optionContext.listboxId : null,
     });
   };
 
   const onDblClick = (event) => {
     if (isReplayCursor(event.target)) return;
-    const target = getClickableTarget(event);
+    if (!markEventOnce(event, 'dblclick')) return;
+    if (event.detail && event.detail < 2) return;
+    const optionContext = getOptionContext(event);
+    const target = optionContext && optionContext.option ? optionContext.option : getClickableTarget(event);
     if (!target) return;
 
     const rect = target.getBoundingClientRect();
@@ -535,6 +590,9 @@ const recorderScript = `(() => {
       x: event.clientX,
       y: event.clientY,
       button: event.button,
+      optionValue: optionContext ? optionContext.optionValue : null,
+      optionLabel: optionContext ? optionContext.optionLabel : null,
+      listboxId: optionContext ? optionContext.listboxId : null,
     });
   };
 
@@ -718,6 +776,74 @@ const recorderScript = `(() => {
 const nowIso = () => new Date().toISOString();
 const generateId = (prefix) => `${prefix}_${Math.random().toString(36).slice(2, 8)}_${Date.now().toString(36)}`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const monotonicNow = () => Number(process.hrtime.bigint() / 1000000n);
+const MAX_REPLAY_LOG_ITEMS = 300;
+const roundMs = (value) => {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.round(num));
+};
+const resetReplayLog = () => {
+  state.replayLog = [];
+};
+const pushReplayLog = (entry) => {
+  const logItem = {
+    id: generateId('log'),
+    at: nowIso(),
+    ...entry,
+  };
+  state.replayLog.push(logItem);
+  if (state.replayLog.length > MAX_REPLAY_LOG_ITEMS) {
+    state.replayLog.splice(0, state.replayLog.length - MAX_REPLAY_LOG_ITEMS);
+  }
+  broadcast({ type: 'replay-log', entry: logItem });
+};
+const waitForQueueResumeIfNeeded = async (options = {}, meta = {}) => {
+  if (!options.queueAware || !state.queuePaused) return 0;
+  const pauseStart = monotonicNow();
+  pushReplayLog({
+    type: 'queue-pause',
+    stage: 'start',
+    source: options.source || 'single',
+    ...meta,
+  });
+  while (state.queuePaused) {
+    await sleep(120);
+  }
+  const pausedMs = roundMs(monotonicNow() - pauseStart);
+  pushReplayLog({
+    type: 'queue-pause',
+    stage: 'end',
+    source: options.source || 'single',
+    pausedMs,
+    ...meta,
+  });
+  return pausedMs;
+};
+const waitForInteractionDelay = async (targetMs, options = {}, meta = {}) => {
+  const waitTarget = roundMs(targetMs);
+  if (waitTarget <= 0) return { targetMs: 0, waitMs: 0, pauseMs: 0, elapsedMs: 0 };
+
+  const start = monotonicNow();
+  let effectiveWait = 0;
+  let queuePauseMs = 0;
+
+  while (effectiveWait < waitTarget) {
+    queuePauseMs += await waitForQueueResumeIfNeeded(options, meta);
+    const remaining = waitTarget - effectiveWait;
+    const chunk = Math.min(remaining, 100);
+    await sleep(chunk);
+    effectiveWait = monotonicNow() - start - queuePauseMs;
+  }
+
+  const elapsed = monotonicNow() - start;
+  return {
+    targetMs: waitTarget,
+    waitMs: roundMs(elapsed - queuePauseMs),
+    pauseMs: roundMs(queuePauseMs),
+    elapsedMs: roundMs(elapsed),
+  };
+};
 
 loadScenarios();
 
@@ -747,6 +873,7 @@ const serializeState = () => ({
     paused: state.queuePaused,
     cursor: state.queueCursor,
   },
+  replayLog: state.replayLog.slice(-200),
   extendScenario: state.extendScenarioId
     ? (() => {
         const scenario = findScenario(state.extendScenarioId);
@@ -1089,6 +1216,169 @@ const resolveSelectorHandle = async (frame, payload) => {
   return element;
 };
 
+const resolveOptionHandle = async (frame, payload = {}) => {
+  const handle = await frame.evaluateHandle((event) => {
+    const normalize = (value) =>
+      String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    const optionValue = normalize(event.optionValue || '');
+    const optionLabel = normalize(event.optionLabel || event.text || '');
+    const hasCriteria = Boolean(optionValue || optionLabel);
+
+    const selectors = [
+      '[role="option"]',
+      '[data-value]',
+      '[aria-selected]',
+      '[class*="option"]',
+      '[class*="menu-item"]',
+      '[id*="option"]',
+      'li',
+    ];
+
+    const isVisible = (el) => {
+      if (!el || typeof el.getBoundingClientRect !== 'function') return false;
+      const style = window.getComputedStyle(el);
+      if (!style) return false;
+      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.bottom >= 0 && rect.top <= window.innerHeight;
+    };
+
+    const getCandidateValue = (el) => {
+      if (!el) return '';
+      return (
+        (el.getAttribute && (el.getAttribute('data-value') || el.getAttribute('value'))) ||
+        (el.dataset && (el.dataset.value || el.dataset.id || el.dataset.key)) ||
+        ''
+      );
+    };
+
+    const getCandidateLabel = (el) => {
+      if (!el) return '';
+      return (
+        (el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('title'))) ||
+        (el.innerText || el.textContent || '')
+      );
+    };
+
+    const seen = new Set();
+    const candidates = [];
+    const collect = (root) => {
+      if (!root || !root.querySelectorAll) return;
+      selectors.forEach((selector) => {
+        try {
+          root.querySelectorAll(selector).forEach((el) => {
+            if (seen.has(el)) return;
+            seen.add(el);
+            candidates.push(el);
+          });
+        } catch (error) {
+          // ignore invalid selectors
+        }
+      });
+      root.querySelectorAll('*').forEach((node) => {
+        if (node.shadowRoot) collect(node.shadowRoot);
+      });
+    };
+
+    const scopedRoot = event.listboxId ? document.getElementById(event.listboxId) : null;
+    collect(scopedRoot || document);
+    if (scopedRoot) collect(document);
+
+    if (!candidates.length) return null;
+
+    const score = (el) => {
+      if (!isVisible(el)) return -10000;
+      if ((el.getAttribute && el.getAttribute('aria-disabled') === 'true') || (el.hasAttribute && el.hasAttribute('disabled'))) {
+        return -8000;
+      }
+      const value = normalize(getCandidateValue(el));
+      const label = normalize(getCandidateLabel(el));
+      let points = 0;
+
+      if (optionValue) {
+        if (value === optionValue) points += 1200;
+        else if (value && (value.includes(optionValue) || optionValue.includes(value))) points += 350;
+      }
+      if (optionLabel) {
+        if (label === optionLabel) points += 1000;
+        else if (label.includes(optionLabel) || optionLabel.includes(label)) points += 300;
+      }
+
+      const role = el.getAttribute && el.getAttribute('role');
+      if (role === 'option') points += 80;
+      if (scopedRoot && scopedRoot.contains && scopedRoot.contains(el)) points += 120;
+      if (!hasCriteria) points += 100;
+
+      return points;
+    };
+
+    let best = null;
+    let bestScore = -10000;
+    candidates.forEach((candidate) => {
+      const candidateScore = score(candidate);
+      if (candidateScore > bestScore) {
+        best = candidate;
+        bestScore = candidateScore;
+      }
+    });
+
+    if (!best) return null;
+    if (hasCriteria && bestScore < 250) return null;
+    return best;
+  }, payload);
+
+  const element = handle.asElement();
+  if (!element) {
+    await handle.dispose();
+    return null;
+  }
+  return element;
+};
+
+const waitForHandle = async (resolver, timeoutMs = 2000, intervalMs = 90) => {
+  const startAt = monotonicNow();
+  while (monotonicNow() - startAt <= timeoutMs) {
+    const handle = await resolver();
+    if (handle) return handle;
+    await sleep(intervalMs);
+  }
+  return null;
+};
+
+const clickHandleByMouse = async (page, handle, event, clickCount, useRecordedOffset = true) => {
+  if (!handle) return false;
+  const box = await handle.boundingBox();
+  if (!box) {
+    await handle.dispose();
+    return false;
+  }
+
+  let point = null;
+  if (
+    useRecordedOffset &&
+    event.offset &&
+    typeof event.offset.x === 'number' &&
+    typeof event.offset.y === 'number'
+  ) {
+    const ox = Math.min(Math.max(event.offset.x, 0), box.width);
+    const oy = Math.min(Math.max(event.offset.y, 0), box.height);
+    point = { x: box.x + ox, y: box.y + oy };
+  } else {
+    point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+
+  await moveCursor(page, point.x, point.y, true);
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.click(point.x, point.y, { clickCount });
+  await handle.dispose();
+  return true;
+};
+
 const performEvent = async (page, event, context = null) => {
   const { frame, frameBox } = await resolveFrame(page, event.framePath);
   if (!frame) return;
@@ -1258,31 +1548,24 @@ const performEvent = async (page, event, context = null) => {
     case 'double-click': {
       const clickCount = event.type === 'double-click' ? 2 : 1;
 
-      let handle = await resolveShadowHandle(frame, event.shadowPath);
-      if (!handle) {
-        handle = await resolveSelectorHandle(frame, event);
+      if (event.optionValue || event.optionLabel || event.listboxId) {
+        const optionHandle = await waitForHandle(() => resolveOptionHandle(frame, event), 3200, 100);
+        if (optionHandle) {
+          const clicked = await clickHandleByMouse(page, optionHandle, event, clickCount, false);
+          if (clicked) return;
+        }
       }
 
+      const handle = await waitForHandle(async () => {
+        let resolved = await resolveShadowHandle(frame, event.shadowPath);
+        if (!resolved) {
+          resolved = await resolveSelectorHandle(frame, event);
+        }
+        return resolved;
+      });
       if (handle) {
-        let point = null;
-        const box = await handle.boundingBox();
-        if (box) {
-          if (event.offset && typeof event.offset.x === 'number' && typeof event.offset.y === 'number') {
-            const ox = Math.min(Math.max(event.offset.x, 0), box.width);
-            const oy = Math.min(Math.max(event.offset.y, 0), box.height);
-            point = { x: box.x + ox, y: box.y + oy };
-          } else {
-            point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-          }
-        }
-        if (point) {
-          await moveCursor(page, point.x, point.y, true);
-          await page.mouse.move(point.x, point.y);
-          await page.mouse.click(point.x, point.y, { clickCount });
-          await handle.dispose();
-          return;
-        }
-        await handle.dispose();
+        const clicked = await clickHandleByMouse(page, handle, event, clickCount, true);
+        if (clicked) return;
       }
 
       let coords = null;
@@ -1312,54 +1595,148 @@ const replayRecording = async (recording, options = {}) => {
   if (!recording || !recording.events || recording.events.length === 0) return;
   await ensureBrowser();
 
+  const events = recording.events
+    .slice()
+    .sort((a, b) => (typeof a.t === 'number' ? a.t : 0) - (typeof b.t === 'number' ? b.t : 0));
+  const source = options.source || 'single';
+  const playbackStart = monotonicNow();
+
+  if (options.resetLog !== false) {
+    resetReplayLog();
+  }
   state.status = 'Replaying';
   state.recordingEnabled = false;
   broadcastState();
+  pushReplayLog({
+    type: 'session',
+    stage: 'start',
+    source,
+    recordingId: recording.id || null,
+    recordingName: recording.name || null,
+    totalEvents: events.length,
+  });
 
-  const page = await getActivePage();
-  if (!page) return;
-
-  await runOnPages((item) =>
-    item.evaluate(() => {
-      if (window.__recorderControl) window.__recorderControl.disable();
-    })
-  );
-
-  const overrideUrl = options.overrideUrl ? String(options.overrideUrl).trim() : '';
-  const startUrl = overrideUrl || recording.startUrl;
-  if (startUrl) {
-    await page.goto(startUrl, { waitUntil: 'domcontentloaded' });
-  }
-
-  await ensureReplayCursor(page);
-
-  const events = recording.events.slice().sort((a, b) => a.t - b.t);
-  const overrides = buildInputOverrides(recording);
-  const overrideContext = overrides.size
-    ? {
-        overrides,
-        appliedOverrides: new Set(),
-      }
-    : null;
-  const playbackStart = Date.now();
-  let lastUrl = startUrl || (await page.url());
-
-  for (const event of events) {
-    const targetAt = playbackStart + (event.t || 0);
-    const delay = targetAt - Date.now();
-    if (delay > 0) await sleep(delay);
-
-    if (!overrideUrl && event.url && event.url !== lastUrl) {
-      await page.goto(event.url, { waitUntil: 'domcontentloaded' });
-      await ensureReplayCursor(page);
-      lastUrl = event.url;
+  try {
+    const page = await getActivePage();
+    if (!page) {
+      pushReplayLog({
+        type: 'error',
+        source,
+        message: 'Página não disponível para replay.',
+      });
+      return;
     }
 
-    await performEvent(page, event, overrideContext);
-  }
+    await runOnPages((item) =>
+      item.evaluate(() => {
+        if (window.__recorderControl) window.__recorderControl.disable();
+      })
+    );
 
-  state.status = 'Idle';
-  broadcastState();
+    const overrideUrl = options.overrideUrl ? String(options.overrideUrl).trim() : '';
+    const startUrl = overrideUrl || recording.startUrl;
+    if (startUrl) {
+      const navigationStart = monotonicNow();
+      await page.goto(startUrl, { waitUntil: 'domcontentloaded' });
+      pushReplayLog({
+        type: 'navigation',
+        source,
+        phase: 'start',
+        url: startUrl,
+        durationMs: roundMs(monotonicNow() - navigationStart),
+      });
+    }
+
+    await ensureReplayCursor(page);
+
+    const overrides = buildInputOverrides(recording);
+    const overrideContext = overrides.size
+      ? {
+          overrides,
+          appliedOverrides: new Set(),
+        }
+      : null;
+    let lastUrl = startUrl || (await page.url());
+    let previousEventTime = 0;
+
+    for (let index = 0; index < events.length; index += 1) {
+      const event = events[index];
+      const eventTime = roundMs(typeof event.t === 'number' ? event.t : 0);
+      const plannedIntervalMs = Math.max(0, eventTime - previousEventTime);
+      const eventMeta = {
+        source,
+        eventIndex: index + 1,
+        totalEvents: events.length,
+        eventType: event.type || 'unknown',
+      };
+
+      const waitStats = await waitForInteractionDelay(plannedIntervalMs, options, eventMeta);
+      if (plannedIntervalMs > 0 || waitStats.pauseMs > 0) {
+        pushReplayLog({
+          type: 'pause-between-actions',
+          ...eventMeta,
+          targetMs: waitStats.targetMs,
+          waitMs: waitStats.waitMs,
+          queuePauseMs: waitStats.pauseMs,
+          elapsedMs: waitStats.elapsedMs,
+        });
+      } else {
+        await waitForQueueResumeIfNeeded(options, eventMeta);
+      }
+
+      const actionStart = monotonicNow();
+      let navigationMs = 0;
+
+      if (!overrideUrl && event.url && event.url !== lastUrl) {
+        const navigationStart = monotonicNow();
+        await page.goto(event.url, { waitUntil: 'domcontentloaded' });
+        await ensureReplayCursor(page);
+        navigationMs = roundMs(monotonicNow() - navigationStart);
+        lastUrl = event.url;
+        pushReplayLog({
+          type: 'navigation',
+          ...eventMeta,
+          url: event.url,
+          durationMs: navigationMs,
+        });
+      }
+
+      const executionStart = monotonicNow();
+      await performEvent(page, event, overrideContext);
+      const executionMs = roundMs(monotonicNow() - executionStart);
+      const totalActionMs = roundMs(monotonicNow() - actionStart);
+
+      pushReplayLog({
+        type: 'action',
+        ...eventMeta,
+        plannedAtMs: eventTime,
+        plannedIntervalMs,
+        waitMs: waitStats.waitMs,
+        queuePauseMs: waitStats.pauseMs,
+        navigationMs,
+        executionMs,
+        totalActionMs,
+      });
+
+      previousEventTime = eventTime;
+    }
+  } catch (error) {
+    pushReplayLog({
+      type: 'error',
+      source,
+      message: String(error?.message || error || 'Erro inesperado durante o replay.'),
+    });
+    throw error;
+  } finally {
+    state.status = 'Idle';
+    pushReplayLog({
+      type: 'session',
+      stage: 'end',
+      source,
+      totalMs: roundMs(monotonicNow() - playbackStart),
+    });
+    broadcastState();
+  }
 };
 
 const runQueue = async (overrideUrl) => {
@@ -1367,6 +1744,7 @@ const runQueue = async (overrideUrl) => {
   if (!state.queue.length) return;
 
   if (state.queueCursor >= state.queue.length) state.queueCursor = 0;
+  const startIndex = state.queueCursor;
   state.queueRunning = true;
   state.queuePaused = false;
   broadcastState();
@@ -1378,7 +1756,12 @@ const runQueue = async (overrideUrl) => {
     broadcastState();
 
     if (scenario) {
-      await replayRecording(scenario, { overrideUrl });
+      await replayRecording(scenario, {
+        overrideUrl,
+        queueAware: true,
+        source: 'queue',
+        resetLog: i === startIndex,
+      });
     }
 
     state.queueCursor = i + 1;
@@ -1766,6 +2149,11 @@ app.post('/api/queue/run', async (req, res) => {
   runQueue(overrideUrl).catch(() => {
     state.status = 'Idle';
     state.queueRunning = false;
+    pushReplayLog({
+      type: 'error',
+      source: 'queue',
+      message: 'Falha ao executar a fila de cenários.',
+    });
     broadcastState();
   });
   return res.json({ ok: true });
@@ -1774,17 +2162,36 @@ app.post('/api/queue/run', async (req, res) => {
 app.post('/api/queue/pause', async (req, res) => {
   if (!state.queueRunning) return res.json({ ok: true });
   state.queuePaused = true;
+  pushReplayLog({
+    type: 'queue-control',
+    source: 'queue',
+    action: 'pause-requested',
+  });
   broadcastState();
   return res.json({ ok: true });
 });
 
 app.post('/api/queue/resume', async (req, res) => {
-  if (state.queueRunning) return res.json({ ok: true });
+  if (state.queueRunning) {
+    state.queuePaused = false;
+    pushReplayLog({
+      type: 'queue-control',
+      source: 'queue',
+      action: 'resume-requested',
+    });
+    broadcastState();
+    return res.json({ ok: true });
+  }
   state.queuePaused = false;
   const overrideUrl = req.body?.overrideUrl;
   runQueue(overrideUrl).catch(() => {
     state.status = 'Idle';
     state.queueRunning = false;
+    pushReplayLog({
+      type: 'error',
+      source: 'queue',
+      message: 'Falha ao retomar a fila de cenários.',
+    });
     broadcastState();
   });
   return res.json({ ok: true });

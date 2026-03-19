@@ -1,13 +1,59 @@
-2026/03/18-18:11:31.436 d09d9 Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000001
-2026/03/18-18:11:31.436 d09d9 Recovering log #96
-2026/03/18-18:11:31.437 d09d9 Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/000096.log 
-2026/03/18-18:11:32.089 d09d9 Compacting 1@1 + 3@2 files
-2026/03/18-18:11:32.148 d09d9 Generated table #99@1: 1331 keys, 2837536 bytes
-2026/03/18-18:11:32.186 d09d9 Generated table #100@1: 1939 keys, 3175611 bytes
-2026/03/18-18:11:32.201 d09d9 Generated table #101@1: 2403 keys, 1425556 bytes
-2026/03/18-18:11:32.201 d09d9 Compacted 1@1 + 3@2 files => 7438703 bytes
-2026/03/18-18:11:32.209 d09d9 compacted to: files[ 0 0 3 0 0 0 0 ]
-2026/03/18-18:11:32.209 d09d9 Delete type=2 #94
-2026/03/18-18:11:32.209 d09d9 Delete type=2 #95
-2026/03/18-18:11:32.209 d09d9 Delete type=2 #97
-2026/03/18-18:11:32.209 d09d9 Delete type=2 #93
+2026/03/18-19:15:21.755 e5431 Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000102
+2026/03/18-19:15:21.756 e5431 Recovering log #132
+2026/03/18-19:15:21.765 e5431 Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/000132.log 
+2026/03/18-19:15:44.983 e5431 Level-0 table #140: started
+2026/03/18-19:15:45.000 e5431 Level-0 table #140: 1903862 bytes OK
+2026/03/18-19:15:45.008 e5431 Delete type=0 #132
+2026/03/18-21:13:28.803 e5433 Compacting 1@1 + 4@2 files
+2026/03/18-21:13:28.823 e5433 Generated table #141@1: 1217 keys, 2885281 bytes
+2026/03/18-21:13:28.827 e5433 Level-0 table #144: started
+2026/03/18-21:13:28.840 e5431 Current memtable full; waiting...
+2026/03/18-21:13:28.843 e5433 Level-0 table #144: 2394346 bytes OK
+2026/03/18-21:13:28.851 e5433 Delete type=0 #139
+2026/03/18-21:13:28.852 e5433 Level-0 table #146: started
+2026/03/18-21:13:28.857 e5431 Current memtable full; waiting...
+2026/03/18-21:13:28.870 e5433 Level-0 table #146: 2483317 bytes OK
+2026/03/18-21:13:28.878 e5433 Delete type=0 #143
+2026/03/18-21:13:28.879 e5433 Level-0 table #148: started
+2026/03/18-21:13:28.889 e5433 Level-0 table #148: 1164647 bytes OK
+2026/03/18-21:13:28.897 e5433 Delete type=0 #145
+2026/03/18-21:13:28.912 e5433 Generated table #142@1: 2056 keys, 3184566 bytes
+2026/03/18-21:13:28.931 e5433 Generated table #149@1: 1653 keys, 3158109 bytes
+2026/03/18-21:13:28.939 e5433 Generated table #150@1: 2113 keys, 689707 bytes
+2026/03/18-21:13:28.939 e5433 Compacted 1@1 + 4@2 files => 9917663 bytes
+2026/03/18-21:13:28.944 e5433 compacted to: files[ 3 0 4 0 0 0 0 ]
+2026/03/18-21:13:28.944 e5433 Delete type=2 #140
+2026/03/18-21:13:28.944 e5433 Delete type=2 #137
+2026/03/18-21:13:28.944 e5433 Delete type=2 #136
+2026/03/18-21:13:28.944 e5433 Delete type=2 #134
+2026/03/18-21:13:28.944 e5433 Delete type=2 #135
+2026/03/18-21:13:28.945 e543c Manual compaction at level-0 from (begin) .. (end); will stop at '\x00\x0a\x01\x1f\x03\x00\xe0>M\xe2\x0azB\x00\x01\x0d\x00c\x00r\x00y\x00p\x00t\x00o\x00a\x00d\x00a\x00p\x00t\x00e\x00r' @ 152069 : 0
+2026/03/18-21:13:28.945 e543c Compacting 3@0 + 0@1 files
+2026/03/18-21:13:28.971 e543c Generated table #151@0: 3514 keys, 3991148 bytes
+2026/03/18-21:13:28.987 e543c Generated table #152@0: 3086 keys, 2027105 bytes
+2026/03/18-21:13:28.987 e543c Compacted 3@0 + 0@1 files => 6018253 bytes
+2026/03/18-21:13:28.991 e543c compacted to: files[ 0 2 4 0 0 0 0 ]
+2026/03/18-21:13:28.991 e543c Delete type=2 #148
+2026/03/18-21:13:28.991 e543c Delete type=2 #146
+2026/03/18-21:13:28.991 e543c Delete type=2 #144
+2026/03/18-21:13:28.992 e5433 Manual compaction at level-0 from '\x00\x0a\x01\x1f\x03\x00\xe0>M\xe2\x0azB\x00\x01\x0d\x00c\x00r\x00y\x00p\x00t\x00o\x00a\x00d\x00a\x00p\x00t\x00e\x00r' @ 152069 : 0 .. (end); will stop at (end)
+2026/03/18-21:13:28.992 e5433 Manual compaction at level-1 from (begin) .. (end); will stop at '\x00\x02\x01\x1f\x03\x00\xa0\xc4\xd0+\xd0yB\x00\x01F\x000\x000\x00D\x00H\x00Z\x000\x000\x000\x000\x000\x005\x00C\x00h\x00z\x00B\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x005\x00H\x00Z\x000\x000\x000\x000\x000\x00E\x00H\x00n\x00c\x00J\x006\x006\x00.\x000\x00:\x00g\x00l\x00o\x00b\x00a\x00l\x00V\x00a\x00l\x00u\x00e\x00P\x00r\x00o\x00v\x00i\x00d\x00e\x00r\x00s' @ 149009 : 0
+2026/03/18-21:13:28.992 e5433 Compacting 1@1 + 3@2 files
+2026/03/18-21:13:29.018 e5433 Generated table #153@1: 1415 keys, 2999870 bytes
+2026/03/18-21:13:29.025 e5433 Generated table #154@1: 193 keys, 305319 bytes
+2026/03/18-21:13:29.025 e5433 Compacted 1@1 + 3@2 files => 3305189 bytes
+2026/03/18-21:13:29.033 e5433 compacted to: files[ 0 1 3 0 0 0 0 ]
+2026/03/18-21:13:29.033 e5433 Delete type=2 #149
+2026/03/18-21:13:29.033 e5433 Delete type=2 #141
+2026/03/18-21:13:29.033 e5433 Delete type=2 #142
+2026/03/18-21:13:29.033 e5433 Delete type=2 #151
+2026/03/18-21:13:29.033 e5433 Manual compaction at level-1 from '\x00\x02\x01\x1f\x03\x00\xa0\xc4\xd0+\xd0yB\x00\x01F\x000\x000\x00D\x00H\x00Z\x000\x000\x000\x000\x000\x005\x00C\x00h\x00z\x00B\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x000\x005\x00H\x00Z\x000\x000\x000\x000\x000\x00E\x00H\x00n\x00c\x00J\x006\x006\x00.\x000\x00:\x00g\x00l\x00o\x00b\x00a\x00l\x00V\x00a\x00l\x00u\x00e\x00P\x00r\x00o\x00v\x00i\x00d\x00e\x00r\x00s' @ 149009 : 0 .. (end); will stop at '\x00\x0a\x01\x1f\x03\x00\xe0>M\xe2\x0azB\x00\x01\x0d\x00c\x00r\x00y\x00p\x00t\x00o\x00a\x00d\x00a\x00p\x00t\x00e\x00r' @ 152069 : 0
+2026/03/18-21:13:29.033 e5433 Compacting 1@1 + 3@2 files
+2026/03/18-21:13:29.045 e5433 Generated table #155@1: 686 keys, 1081789 bytes
+2026/03/18-21:13:29.045 e5433 Compacted 1@1 + 3@2 files => 1081789 bytes
+2026/03/18-21:13:29.053 e5433 compacted to: files[ 0 0 1 0 0 0 0 ]
+2026/03/18-21:13:29.053 e5433 Delete type=2 #154
+2026/03/18-21:13:29.053 e5433 Delete type=2 #152
+2026/03/18-21:13:29.053 e5433 Delete type=2 #153
+2026/03/18-21:13:29.053 e5433 Delete type=2 #150
+2026/03/18-21:13:29.053 e5433 Manual compaction at level-1 from '\x00\x0a\x01\x1f\x03\x00\xe0>M\xe2\x0azB\x00\x01\x0d\x00c\x00r\x00y\x00p\x00t\x00o\x00a\x00d\x00a\x00p\x00t\x00e\x00r' @ 152069 : 0 .. (end); will stop at (end)

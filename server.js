@@ -15,6 +15,7 @@ const wss = new WebSocketServer({ server });
 const PROFILE_DIR = path.join(__dirname, '.user-data', 'chrome-profile');
 const DATA_DIR = path.join(__dirname, '.data');
 const SCENARIOS_FILE = path.join(DATA_DIR, 'scenarios.json');
+const RECORDINGS_DIR = path.join(DATA_DIR, 'recordings');
 const SESSION_FILES = [
   path.join(PROFILE_DIR, 'Default', 'Current Session'),
   path.join(PROFILE_DIR, 'Default', 'Current Tabs'),
@@ -32,6 +33,7 @@ const state = {
   queue: [],
   queueRunning: false,
   queuePaused: false,
+  queueRecordVideo: false,
   queueCursor: 0,
   extendScenarioId: null,
   browser: null,
@@ -41,6 +43,19 @@ const state = {
 
 const ensureDataDir = () => {
   fs.mkdirSync(DATA_DIR, { recursive: true });
+};
+const ensureRecordingsDir = () => {
+  fs.mkdirSync(RECORDINGS_DIR, { recursive: true });
+};
+const asBoolean = (value) => {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (['true', '1', 'yes', 'sim', 'on'].includes(normalized)) return true;
+    if (['false', '0', 'no', 'nao', 'não', 'off'].includes(normalized)) return false;
+  }
+  return false;
 };
 
 const loadScenarios = () => {
@@ -93,6 +108,30 @@ const saveScenarios = () => {
       2
     )
   );
+};
+
+const listRecordings = () => {
+  ensureRecordingsDir();
+  const files = fs.readdirSync(RECORDINGS_DIR, { withFileTypes: true });
+  return files
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.webm'))
+    .map((entry) => {
+      const filePath = path.join(RECORDINGS_DIR, entry.name);
+      let stats = null;
+      try {
+        stats = fs.statSync(filePath);
+      } catch (error) {
+        return null;
+      }
+      return {
+        name: entry.name,
+        size: stats.size,
+        createdAt: stats.birthtime ? stats.birthtime.toISOString() : nowIso(),
+        updatedAt: stats.mtime ? stats.mtime.toISOString() : nowIso(),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
 };
 
 const findScenario = (id) => state.savedScenarios.find((scenario) => scenario.id === id);
@@ -778,6 +817,27 @@ const generateId = (prefix) => `${prefix}_${Math.random().toString(36).slice(2, 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const monotonicNow = () => Number(process.hrtime.bigint() / 1000000n);
 const MAX_REPLAY_LOG_ITEMS = 300;
+const safeFilePart = (value, fallback = 'replay') => {
+  const raw = String(value || '').trim() || fallback;
+  return raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 80) || fallback;
+};
+const buildReplayVideoPath = (recording, options = {}) => {
+  const source = options.source || 'single';
+  const sourcePart = safeFilePart(source, 'single');
+  const namePart = safeFilePart(options.scenarioName || recording?.name || recording?.id || 'cenario');
+  const queuePart =
+    Number.isInteger(options.queueIndex) && options.queueIndex >= 0
+      ? `-fila_${options.queueIndex + 1}`
+      : '';
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const fileName = `${namePart}-${sourcePart}${queuePart}-${stamp}.webm`;
+  return path.join(RECORDINGS_DIR, fileName);
+};
 const roundMs = (value) => {
   const num = Number(value);
   if (!Number.isFinite(num)) return 0;
@@ -1600,6 +1660,9 @@ const replayRecording = async (recording, options = {}) => {
     .sort((a, b) => (typeof a.t === 'number' ? a.t : 0) - (typeof b.t === 'number' ? b.t : 0));
   const source = options.source || 'single';
   const playbackStart = monotonicNow();
+  const recordVideo = asBoolean(options.recordVideo);
+  let screenRecorder = null;
+  let replayVideoPath = null;
 
   if (options.resetLog !== false) {
     resetReplayLog();
@@ -1632,6 +1695,30 @@ const replayRecording = async (recording, options = {}) => {
         if (window.__recorderControl) window.__recorderControl.disable();
       })
     );
+
+    if (recordVideo) {
+      try {
+        ensureRecordingsDir();
+        replayVideoPath = buildReplayVideoPath(recording, options);
+        screenRecorder = await page.screencast({
+          path: replayVideoPath,
+        });
+        pushReplayLog({
+          type: 'video',
+          stage: 'start',
+          source,
+          filePath: replayVideoPath,
+        });
+      } catch (error) {
+        pushReplayLog({
+          type: 'video',
+          stage: 'error',
+          source,
+          filePath: replayVideoPath,
+          message: String(error?.message || error || 'Falha ao iniciar gravação de vídeo.'),
+        });
+      }
+    }
 
     const overrideUrl = options.overrideUrl ? String(options.overrideUrl).trim() : '';
     const startUrl = overrideUrl || recording.startUrl;
@@ -1728,6 +1815,26 @@ const replayRecording = async (recording, options = {}) => {
     });
     throw error;
   } finally {
+    if (screenRecorder) {
+      try {
+        await screenRecorder.stop();
+        pushReplayLog({
+          type: 'video',
+          stage: 'saved',
+          source,
+          filePath: replayVideoPath,
+        });
+      } catch (error) {
+        pushReplayLog({
+          type: 'video',
+          stage: 'error',
+          source,
+          filePath: replayVideoPath,
+          message: String(error?.message || error || 'Falha ao finalizar gravação de vídeo.'),
+        });
+      }
+    }
+
     state.status = 'Idle';
     pushReplayLog({
       type: 'session',
@@ -1739,14 +1846,17 @@ const replayRecording = async (recording, options = {}) => {
   }
 };
 
-const runQueue = async (overrideUrl) => {
+const runQueue = async (options = {}) => {
   if (state.queueRunning) return;
   if (!state.queue.length) return;
+  const overrideUrl = options.overrideUrl;
+  const recordVideo = asBoolean(options.recordVideo);
 
   if (state.queueCursor >= state.queue.length) state.queueCursor = 0;
   const startIndex = state.queueCursor;
   state.queueRunning = true;
   state.queuePaused = false;
+  state.queueRecordVideo = recordVideo;
   broadcastState();
 
   for (let i = state.queueCursor; i < state.queue.length; i += 1) {
@@ -1761,6 +1871,9 @@ const runQueue = async (overrideUrl) => {
         queueAware: true,
         source: 'queue',
         resetLog: i === startIndex,
+        recordVideo: state.queueRecordVideo,
+        scenarioName: item.name || scenario.name,
+        queueIndex: i,
       });
     }
 
@@ -1919,7 +2032,8 @@ app.post('/api/recording/stop', async (req, res) => {
 app.post('/api/replay/last', async (req, res) => {
   if (!state.lastRecording) return res.status(404).json({ error: 'Nenhuma gravação finalizada.' });
   const overrideUrl = req.body?.overrideUrl;
-  replayRecording(state.lastRecording, { overrideUrl }).catch(() => {
+  const recordVideo = asBoolean(req.body?.recordVideo);
+  replayRecording(state.lastRecording, { overrideUrl, recordVideo }).catch(() => {
     state.status = 'Idle';
     broadcastState();
   });
@@ -1996,7 +2110,8 @@ app.post('/api/scenarios/:id/run', async (req, res) => {
   if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
 
   const overrideUrl = req.body?.overrideUrl;
-  replayRecording(scenario, { overrideUrl }).catch(() => {
+  const recordVideo = asBoolean(req.body?.recordVideo);
+  replayRecording(scenario, { overrideUrl, recordVideo, scenarioName: scenario.name }).catch(() => {
     state.status = 'Idle';
     broadcastState();
   });
@@ -2100,6 +2215,7 @@ app.post('/api/scenarios/import', async (req, res) => {
   state.queueCursor = 0;
   state.queuePaused = false;
   state.queueRunning = false;
+  state.queueRecordVideo = false;
   state.extendScenarioId = null;
 
   saveScenarios();
@@ -2146,7 +2262,8 @@ app.delete('/api/queue/:id', async (req, res) => {
 
 app.post('/api/queue/run', async (req, res) => {
   const overrideUrl = req.body?.overrideUrl;
-  runQueue(overrideUrl).catch(() => {
+  const recordVideo = asBoolean(req.body?.recordVideo);
+  runQueue({ overrideUrl, recordVideo }).catch(() => {
     state.status = 'Idle';
     state.queueRunning = false;
     pushReplayLog({
@@ -2172,8 +2289,13 @@ app.post('/api/queue/pause', async (req, res) => {
 });
 
 app.post('/api/queue/resume', async (req, res) => {
+  const bodyHasRecordVideo = Object.prototype.hasOwnProperty.call(req.body || {}, 'recordVideo');
+  const requestedRecordVideo = asBoolean(req.body?.recordVideo);
   if (state.queueRunning) {
     state.queuePaused = false;
+    if (bodyHasRecordVideo) {
+      state.queueRecordVideo = requestedRecordVideo;
+    }
     pushReplayLog({
       type: 'queue-control',
       source: 'queue',
@@ -2184,7 +2306,8 @@ app.post('/api/queue/resume', async (req, res) => {
   }
   state.queuePaused = false;
   const overrideUrl = req.body?.overrideUrl;
-  runQueue(overrideUrl).catch(() => {
+  const recordVideo = bodyHasRecordVideo ? requestedRecordVideo : state.queueRecordVideo;
+  runQueue({ overrideUrl, recordVideo }).catch(() => {
     state.status = 'Idle';
     state.queueRunning = false;
     pushReplayLog({
@@ -2231,6 +2354,54 @@ app.get('/api/export/last', async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
   return res.send(JSON.stringify(state.lastRecording, null, 2));
+});
+
+app.get('/api/recordings', async (req, res) => {
+  try {
+    const recordings = listRecordings();
+    return res.json({ recordings });
+  } catch (error) {
+    return res.status(500).json({ error: 'Falha ao listar capturas.' });
+  }
+});
+
+app.get('/api/recordings/:name/download', async (req, res) => {
+  try {
+    ensureRecordingsDir();
+    const requestedName = String(req.params.name || '');
+    const safeName = path.basename(requestedName);
+    if (!safeName || safeName !== requestedName) {
+      return res.status(400).json({ error: 'Nome de arquivo inválido.' });
+    }
+    const filePath = path.join(RECORDINGS_DIR, safeName);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'Captura não encontrada.' });
+    }
+    res.setHeader('Content-Type', 'video/webm');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    return res.sendFile(filePath);
+  } catch (error) {
+    return res.status(500).json({ error: 'Falha ao baixar captura.' });
+  }
+});
+
+app.delete('/api/recordings/:name', async (req, res) => {
+  try {
+    ensureRecordingsDir();
+    const requestedName = String(req.params.name || '');
+    const safeName = path.basename(requestedName);
+    if (!safeName || safeName !== requestedName) {
+      return res.status(400).json({ error: 'Nome de arquivo inválido.' });
+    }
+    const filePath = path.join(RECORDINGS_DIR, safeName);
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({ error: 'Captura não encontrada.' });
+    }
+    fs.rmSync(filePath, { force: true });
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: 'Falha ao remover captura.' });
+  }
 });
 
 const PORT = process.env.PORT || 3000;

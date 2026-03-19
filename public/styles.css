@@ -220,6 +220,48 @@ h2 {
   align-items: center;
 }
 
+.accordion-card.list-card {
+  min-height: 0;
+}
+
+.accordion-toggle {
+  cursor: pointer;
+  list-style: none;
+  gap: 10px;
+}
+
+.accordion-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.accordion-toggle::after {
+  content: '+';
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--accent);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.accordion-card[open] .accordion-toggle::after {
+  content: '-';
+}
+
+.accordion-toggle .chip {
+  margin-left: auto;
+}
+
+.accordion-body {
+  padding-top: 4px;
+  display: grid;
+  gap: 12px;
+}
+
 .chip {
   background: rgba(255, 255, 255, 0.12);
   border-radius: 999px;
@@ -262,6 +304,12 @@ button.primary {
   background: linear-gradient(135deg, var(--accent), var(--accent-strong));
   color: #1a1a1a;
   border: none;
+}
+
+button.active {
+  background: rgba(45, 212, 191, 0.22);
+  border-color: rgba(45, 212, 191, 0.65);
+  color: #d7fff8;
 }
 
 button.danger {

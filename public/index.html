@@ -87,6 +87,9 @@
             <input id="replayUrl" type="text" placeholder="URL de execução (opcional)" />
           </div>
           <div class="button-row">
+            <button id="recordVideoToggle" type="button">Gravar vídeo: OFF</button>
+          </div>
+          <div class="button-row">
             <button id="replayLastBtn" class="primary">Reproduzir último</button>
           </div>
         </div>
@@ -107,42 +110,63 @@
       </section>
 
       <section class="grid">
-        <div class="card list-card card-wide">
-          <div class="card-header">
+        <details class="card list-card card-wide accordion-card">
+          <summary class="card-header accordion-toggle">
             <h2>Ações capturadas</h2>
             <span class="chip" id="actionsHint">Live</span>
+          </summary>
+          <div class="accordion-body">
+            <div id="eventsList" class="list"></div>
           </div>
-          <div id="eventsList" class="list"></div>
-        </div>
+        </details>
 
-        <div class="card list-card card-wide">
-          <div class="card-header">
+        <details class="card list-card card-wide accordion-card">
+          <summary class="card-header accordion-toggle">
             <h2>Log de Timing</h2>
             <span class="chip">Replay</span>
+          </summary>
+          <div class="accordion-body">
+            <div id="replayLogList" class="list"></div>
           </div>
-          <div id="replayLogList" class="list"></div>
-        </div>
+        </details>
 
-        <div class="card list-card card-wide">
-          <div class="card-header">
+        <details class="card list-card card-wide accordion-card">
+          <summary class="card-header accordion-toggle">
             <h2>Cenários salvos</h2>
             <span class="chip">Biblioteca</span>
+          </summary>
+          <div class="accordion-body">
+            <div id="savedScenariosList" class="list"></div>
           </div>
-          <div id="savedScenariosList" class="list"></div>
-        </div>
+        </details>
 
-        <div class="card list-card card-wide">
-          <div class="card-header">
+        <details class="card list-card card-wide accordion-card">
+          <summary class="card-header accordion-toggle">
             <h2>Fila de cenários</h2>
             <span class="chip">Sequência</span>
+          </summary>
+          <div class="accordion-body">
+            <div class="button-row queue-controls">
+              <button id="queueRunBtn" class="primary">Executar fila</button>
+              <button id="queuePauseBtn">Pausar fila</button>
+              <button id="queueResumeBtn">Retomar fila</button>
+            </div>
+            <div id="queueList" class="list"></div>
           </div>
-          <div class="button-row queue-controls">
-            <button id="queueRunBtn" class="primary">Executar fila</button>
-            <button id="queuePauseBtn">Pausar fila</button>
-            <button id="queueResumeBtn">Retomar fila</button>
+        </details>
+
+        <details class="card list-card card-wide accordion-card">
+          <summary class="card-header accordion-toggle">
+            <h2>Biblioteca de Capturas</h2>
+            <span class="chip">Vídeos</span>
+          </summary>
+          <div class="accordion-body">
+            <div class="button-row queue-controls">
+              <button id="refreshRecordingsBtn">Atualizar biblioteca</button>
+            </div>
+            <div id="recordingsList" class="list"></div>
           </div>
-          <div id="queueList" class="list"></div>
-        </div>
+        </details>
       </section>
 
       <div class="modal hidden" id="scenarioModal" aria-hidden="true">

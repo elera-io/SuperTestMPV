@@ -17,9 +17,11 @@ const exportScenariosBtn = document.getElementById('exportScenariosBtn');
 const importScenariosBtn = document.getElementById('importScenariosBtn');
 const importScenariosInput = document.getElementById('importScenariosInput');
 const replayUrlInput = document.getElementById('replayUrl');
+const recordVideoToggle = document.getElementById('recordVideoToggle');
 const queueRunBtn = document.getElementById('queueRunBtn');
 const queuePauseBtn = document.getElementById('queuePauseBtn');
 const queueResumeBtn = document.getElementById('queueResumeBtn');
+const refreshRecordingsBtn = document.getElementById('refreshRecordingsBtn');
 const scenarioModal = document.getElementById('scenarioModal');
 const scenarioModalTitle = document.getElementById('scenarioModalTitle');
 const scenarioModalClose = document.getElementById('scenarioModalClose');
@@ -32,6 +34,7 @@ const eventsList = document.getElementById('eventsList');
 const replayLogList = document.getElementById('replayLogList');
 const savedScenariosList = document.getElementById('savedScenariosList');
 const queueList = document.getElementById('queueList');
+const recordingsList = document.getElementById('recordingsList');
 
 const state = {
   status: 'Idle',
@@ -40,10 +43,15 @@ const state = {
   replayLog: [],
   savedScenarios: [],
   queue: [],
+  recordings: [],
   queueStatus: { running: false, paused: false, cursor: 0 },
   lastRecording: null,
   lastKey: '',
   extendScenario: null,
+  recordVideoEnabled:
+    typeof window !== 'undefined' && window.localStorage
+      ? window.localStorage.getItem('recordVideoEnabled') === 'true'
+      : false,
 };
 
 let currentScenarioDetails = null;
@@ -63,6 +71,14 @@ const formatDuration = (ms) => {
   return `${seconds}s`;
 };
 const formatMs = (value) => `${Math.max(0, Math.round(Number(value) || 0))}ms`;
+const formatBytes = (value) => {
+  const bytes = Number(value) || 0;
+  if (bytes <= 0) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+};
 
 const formatEvent = (event) => {
   const title = `${event.type}`;
@@ -138,6 +154,27 @@ const formatReplayLogEntry = (entry) => {
     };
   }
 
+  if (entry.type === 'video') {
+    const filePath = entry.filePath || '';
+    const fileName = filePath ? filePath.split('/').pop() : '';
+    if (entry.stage === 'start') {
+      return {
+        title: 'Gravação de vídeo iniciada',
+        detail: fileName || filePath || 'Arquivo em preparação',
+      };
+    }
+    if (entry.stage === 'saved') {
+      return {
+        title: 'Vídeo salvo',
+        detail: filePath || fileName || 'Arquivo salvo com sucesso',
+      };
+    }
+    return {
+      title: 'Erro na gravação de vídeo',
+      detail: entry.message || 'Falha ao gravar o replay.',
+    };
+  }
+
   if (entry.type === 'action') {
     const details = [
       `Espera: ${formatMs(entry.waitMs)}`,
@@ -156,6 +193,13 @@ const formatReplayLogEntry = (entry) => {
     title: entry.type || 'Registro',
     detail: '',
   };
+};
+
+const updateRecordVideoToggle = () => {
+  if (!recordVideoToggle) return;
+  const enabled = Boolean(state.recordVideoEnabled);
+  recordVideoToggle.textContent = `Gravar vídeo: ${enabled ? 'ON' : 'OFF'}`;
+  recordVideoToggle.classList.toggle('active', enabled);
 };
 
 const updateStatus = () => {
@@ -404,13 +448,46 @@ const renderQueue = () => {
   });
 };
 
+const renderRecordings = () => {
+  if (!recordingsList) return;
+  recordingsList.innerHTML = '';
+  if (!state.recordings.length) {
+    const empty = document.createElement('div');
+    empty.className = 'list-item';
+    empty.textContent = 'Nenhuma captura de vídeo encontrada.';
+    recordingsList.appendChild(empty);
+    return;
+  }
+
+  state.recordings.forEach((recording) => {
+    const row = document.createElement('div');
+    row.className = 'list-item';
+    const updatedAt = recording.updatedAt
+      ? new Date(recording.updatedAt).toLocaleString()
+      : '';
+    row.innerHTML = `
+      <div class="title">${escapeHtml(recording.name || 'captura.webm')}</div>
+      <div class="meta">${escapeHtml(
+        [formatBytes(recording.size), updatedAt].filter(Boolean).join(' · ')
+      )}</div>
+      <div class="scenario-actions">
+        <button data-action="download" data-name="${escapeHtml(recording.name || '')}">Baixar</button>
+        <button data-action="delete" data-name="${escapeHtml(recording.name || '')}">Remover</button>
+      </div>
+    `;
+    recordingsList.appendChild(row);
+  });
+};
+
 const render = () => {
   updateStatus();
   updateButtons();
+  updateRecordVideoToggle();
   renderEvents();
   renderReplayLog();
   renderSavedScenarios();
   renderQueue();
+  renderRecordings();
 };
 
 const apiRequest = async (url, options = {}) => {
@@ -459,6 +536,22 @@ const downloadScenarios = async () => {
   URL.revokeObjectURL(url);
 };
 
+const downloadVideoCapture = async (name) => {
+  const response = await apiRequest(`/api/recordings/${encodeURIComponent(name)}/download`);
+  const blob = await response.blob();
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const fileName = match ? match[1] : name || 'capture.webm';
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+};
+
 const importScenarios = async (file) => {
   if (!file) return;
   const text = await file.text();
@@ -467,6 +560,13 @@ const importScenarios = async (file) => {
     method: 'POST',
     body: JSON.stringify(payload),
   });
+};
+
+const loadRecordings = async () => {
+  const response = await apiRequest('/api/recordings');
+  const payload = await response.json().catch(() => ({}));
+  state.recordings = Array.isArray(payload.recordings) ? payload.recordings : [];
+  renderRecordings();
 };
 
 const normalizeUrl = (value) => {
@@ -479,6 +579,7 @@ const getReplayUrlOverride = () => {
   const value = replayUrlInput ? replayUrlInput.value.trim() : '';
   return value ? normalizeUrl(value) : '';
 };
+const shouldRecordVideo = () => Boolean(state.recordVideoEnabled);
 
 startBtn.addEventListener('click', async () => {
   await apiRequest('/api/recording/start', { method: 'POST' });
@@ -530,16 +631,26 @@ replayLastBtn.addEventListener('click', async () => {
   const overrideUrl = getReplayUrlOverride();
   await apiRequest('/api/replay/last', {
     method: 'POST',
-    body: JSON.stringify({ overrideUrl }),
+    body: JSON.stringify({ overrideUrl, recordVideo: shouldRecordVideo() }),
   });
 });
+
+if (recordVideoToggle) {
+  recordVideoToggle.addEventListener('click', () => {
+    state.recordVideoEnabled = !state.recordVideoEnabled;
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem('recordVideoEnabled', String(state.recordVideoEnabled));
+    }
+    updateRecordVideoToggle();
+  });
+}
 
 if (queueRunBtn) {
   queueRunBtn.addEventListener('click', async () => {
     const overrideUrl = getReplayUrlOverride();
     await apiRequest('/api/queue/run', {
       method: 'POST',
-      body: JSON.stringify({ overrideUrl }),
+      body: JSON.stringify({ overrideUrl, recordVideo: shouldRecordVideo() }),
     });
   });
 }
@@ -555,8 +666,14 @@ if (queueResumeBtn) {
     const overrideUrl = getReplayUrlOverride();
     await apiRequest('/api/queue/resume', {
       method: 'POST',
-      body: JSON.stringify({ overrideUrl }),
+      body: JSON.stringify({ overrideUrl, recordVideo: shouldRecordVideo() }),
     });
+  });
+}
+
+if (refreshRecordingsBtn) {
+  refreshRecordingsBtn.addEventListener('click', async () => {
+    await loadRecordings();
   });
 }
 
@@ -589,7 +706,7 @@ savedScenariosList.addEventListener('click', async (event) => {
     const overrideUrl = getReplayUrlOverride();
     await apiRequest(`/api/scenarios/${id}/run`, {
       method: 'POST',
-      body: JSON.stringify({ overrideUrl }),
+      body: JSON.stringify({ overrideUrl, recordVideo: shouldRecordVideo() }),
     });
   }
 
@@ -672,6 +789,28 @@ queueList.addEventListener('click', async (event) => {
   }
 });
 
+if (recordingsList) {
+  recordingsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const action = button.dataset.action;
+    const name = button.dataset.name;
+    if (!action || !name) return;
+
+    if (action === 'download') {
+      await downloadVideoCapture(name);
+      return;
+    }
+
+    if (action === 'delete') {
+      const confirmed = window.confirm(`Remover a captura "${name}"?`);
+      if (!confirmed) return;
+      await apiRequest(`/api/recordings/${encodeURIComponent(name)}`, { method: 'DELETE' });
+      await loadRecordings();
+    }
+  });
+}
+
 if (scenarioInputsList) {
   scenarioInputsList.addEventListener('change', (event) => {
     const checkbox = event.target.closest('[data-role="use-original"]');
@@ -739,6 +878,9 @@ ws.addEventListener('message', (event) => {
   if (message.type === 'replay-log') {
     state.replayLog = [...(state.replayLog || []), message.entry].slice(-300);
     renderReplayLog();
+    if (message.entry && message.entry.type === 'video' && message.entry.stage === 'saved') {
+      void loadRecordings();
+    }
     return;
   }
 
@@ -758,3 +900,5 @@ ws.addEventListener('message', (event) => {
     updateButtons();
   }
 });
+
+void loadRecordings();

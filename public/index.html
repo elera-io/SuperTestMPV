@@ -15,32 +15,35 @@
   <body>
     <div class="app">
       <header class="top">
-        <div class="brand">
-          <div class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" role="img">
-              <defs>
-                <linearGradient id="cape" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#ff8c42" />
-                  <stop offset="100%" stop-color="#ff3d3d" />
-                </linearGradient>
-              </defs>
-              <circle cx="32" cy="24" r="10" fill="#f5f6f7" />
-              <rect x="22" y="34" width="20" height="16" rx="8" fill="#f5f6f7" />
-              <path
-                d="M14 34 L32 44 L50 34 L56 50 L8 50 Z"
-                fill="url(#cape)"
-              />
-              <circle cx="28" cy="22" r="2" fill="#1b1f24" />
-              <circle cx="36" cy="22" r="2" fill="#1b1f24" />
-              <path d="M28 27 Q32 30 36 27" stroke="#1b1f24" stroke-width="2" fill="none" />
-            </svg>
-          </div>
-          <div>
-            <p class="brand-title">SuperPuppeteer</p>
-            <p class="brand-subtitle">Controle para Test Integrados e QA</p>
+        <div class="brand-panel">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" role="img">
+                <defs>
+                  <linearGradient id="cape" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ff8c42" />
+                    <stop offset="100%" stop-color="#ff3d3d" />
+                  </linearGradient>
+                </defs>
+                <circle cx="32" cy="24" r="10" fill="#f5f6f7" />
+                <rect x="22" y="34" width="20" height="16" rx="8" fill="#f5f6f7" />
+                <path
+                  d="M14 34 L32 44 L50 34 L56 50 L8 50 Z"
+                  fill="url(#cape)"
+                />
+                <circle cx="28" cy="22" r="2" fill="#1b1f24" />
+                <circle cx="36" cy="22" r="2" fill="#1b1f24" />
+                <path d="M28 27 Q32 30 36 27" stroke="#1b1f24" stroke-width="2" fill="none" />
+              </svg>
+            </div>
+            <div>
+              <p class="brand-title">SuperPuppeteer</p>
+              <p class="brand-subtitle">Workspace de QA para gravação, replay e gestão de cenários</p>
+            </div>
           </div>
         </div>
         <div class="status-card">
+          <p class="status-title">Monitor da Sessão</p>
           <div class="status-pill" id="statusPill">Idle</div>
           <div class="status-meta">
             <span class="label">Eventos</span>
@@ -59,16 +62,20 @@
 
       <section class="controls">
         <div class="card card-wide nav-card">
+          <p class="card-eyebrow">Ambiente</p>
           <h2>Navegação</h2>
+          <p class="card-desc">Abra a aplicação alvo antes de iniciar a captura para manter contexto estável.</p>
           <div class="input-row">
             <input id="urlInput" type="text" placeholder="https://sua-aplicacao.com" />
             <button id="openUrlBtn">Abrir URL</button>
           </div>
-          <p class="hint">Use esse campo para navegar sem perder a captura de eventos.</p>
+          <p class="hint">Dica: use ambientes homolog/uat para registrar cenários de regressão.</p>
         </div>
 
         <div class="card">
+          <p class="card-eyebrow">Captura</p>
           <h2>Gravação</h2>
+          <p class="card-desc">Registre a jornada de teste exatamente como o QA executa no navegador.</p>
           <div class="button-row">
             <button id="startBtn" class="primary">Iniciar</button>
             <button id="pauseBtn">Pausar</button>
@@ -82,7 +89,9 @@
         </div>
 
         <div class="card">
+          <p class="card-eyebrow">Execução</p>
           <h2>Replay</h2>
+          <p class="card-desc">Reproduza o fluxo e gere evidência em vídeo quando necessário.</p>
           <div class="input-row">
             <input id="replayUrl" type="text" placeholder="URL de execução (opcional)" />
           </div>
@@ -95,7 +104,9 @@
         </div>
 
         <div class="card">
+          <p class="card-eyebrow">Biblioteca</p>
           <h2>Salvar cenário</h2>
+          <p class="card-desc">Versione cenários por nome para reutilização em ciclos de qualidade.</p>
           <div class="input-row">
             <input id="scenarioName" type="text" placeholder="Nome do cenário" />
             <button id="saveScenarioBtn">Salvar</button>

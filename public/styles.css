@@ -257,6 +257,43 @@ h2 {
   gap: 12px;
 }
 
+.workspace-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.workspace-tab {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke-strong);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.workspace-tab.active {
+  color: #152434;
+  border-color: rgba(255, 210, 150, 0.55);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+}
+
+.workspace-panel {
+  display: none;
+}
+
+.workspace-panel.active {
+  display: block;
+}
+
+.scenario-tab-card .list {
+  max-height: 64vh;
+}
+
 .list-card {
   min-height: 0;
 }
@@ -380,12 +417,14 @@ button.danger {
 
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-input {
+input,
+select {
   flex: 1;
   min-width: 210px;
   border-radius: var(--radius-field);
@@ -398,6 +437,15 @@ input {
 
 input::placeholder {
   color: rgba(224, 236, 250, 0.45);
+}
+
+select option {
+  background: #102238;
+  color: var(--text-main);
+}
+
+.scenario-filters {
+  margin-bottom: 4px;
 }
 
 .hint {

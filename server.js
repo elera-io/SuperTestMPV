@@ -2,6 +2,8 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
 const { WebSocketServer } = require('ws');
 const puppeteer = require('puppeteer');
 
@@ -11,11 +13,16 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
+const execFileAsync = promisify(execFile);
 
 const PROFILE_DIR = path.join(__dirname, '.user-data', 'chrome-profile');
 const DATA_DIR = path.join(__dirname, '.data');
 const SCENARIOS_FILE = path.join(DATA_DIR, 'scenarios.json');
 const RECORDINGS_DIR = path.join(DATA_DIR, 'recordings');
+const SALESFORCE_TARGET_ORG = process.env.SALESFORCE_TARGET_ORG || 'Elera';
+const SALESFORCE_ACCEPTANCE_OBJECT = 'agf__ADM_Acceptance_Criterion__c';
+const SALESFORCE_ACCEPTANCE_FIELDS = 'Id, Name, agf__Work__r.Project__r.Name, agf__Work__r.Name';
+const SALESFORCE_ID_PATTERN = /^[a-zA-Z0-9]{15}(?:[a-zA-Z0-9]{3})?$/;
 const SESSION_FILES = [
   path.join(PROFILE_DIR, 'Default', 'Current Session'),
   path.join(PROFILE_DIR, 'Default', 'Current Tabs'),
@@ -57,6 +64,72 @@ const asBoolean = (value) => {
   }
   return false;
 };
+const normalizeOptionalString = (value) => {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed || null;
+};
+const extractScenarioTestCase = (item) => {
+  const id = normalizeOptionalString(
+    item?.testCase?.id || item?.testCase?.Id || item?.testCaseId
+  );
+  if (!id) return null;
+  return {
+    id,
+    name: normalizeOptionalString(item?.testCase?.name || item?.testCase?.Name || item?.testCaseName),
+    projectName: normalizeOptionalString(
+      item?.testCase?.projectName || item?.testCase?.project || item?.testCaseProjectName
+    ),
+    workName: normalizeOptionalString(
+      item?.testCase?.workName || item?.testCase?.work || item?.testCaseWorkName
+    ),
+  };
+};
+const buildAcceptanceCriterionQuery = (testCaseId) =>
+  `SELECT ${SALESFORCE_ACCEPTANCE_FIELDS} FROM ${SALESFORCE_ACCEPTANCE_OBJECT} WHERE Id = '${testCaseId}'`;
+const fetchTestCaseFromSalesforce = async (testCaseId) => {
+  if (!SALESFORCE_ID_PATTERN.test(testCaseId)) {
+    const error = new Error('ID do caso de teste inválido. Use um ID Salesforce com 15 ou 18 caracteres.');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const query = buildAcceptanceCriterionQuery(testCaseId);
+  try {
+    const { stdout } = await execFileAsync(
+      'sf',
+      ['data', 'query', '--query', query, '--target-org', SALESFORCE_TARGET_ORG, '--json'],
+      { maxBuffer: 1024 * 1024 }
+    );
+    const payload = JSON.parse(stdout || '{}');
+    const records = Array.isArray(payload?.result?.records) ? payload.result.records : [];
+    const record = records[0];
+    if (!record) {
+      const error = new Error(
+        `Caso de teste ${testCaseId} não encontrado no org ${SALESFORCE_TARGET_ORG}.`
+      );
+      error.statusCode = 404;
+      throw error;
+    }
+
+    return {
+      id: normalizeOptionalString(record.Id) || testCaseId,
+      name: normalizeOptionalString(record.Name),
+      projectName: normalizeOptionalString(record.agf__Work__r?.Project__r?.Name),
+      workName: normalizeOptionalString(record.agf__Work__r?.Name),
+    };
+  } catch (error) {
+    if (error.statusCode) throw error;
+    const stderr = normalizeOptionalString(error.stderr);
+    const stdout = normalizeOptionalString(error.stdout);
+    const detail = stderr || stdout || normalizeOptionalString(error.message) || 'Erro desconhecido.';
+    const wrappedError = new Error(
+      `Falha ao consultar o Salesforce para o caso ${testCaseId}: ${detail}`
+    );
+    wrappedError.statusCode = error.code === 'ENOENT' ? 500 : 502;
+    throw wrappedError;
+  }
+};
 
 const loadScenarios = () => {
   try {
@@ -77,6 +150,7 @@ const loadScenarios = () => {
         events: item.events || [],
         duration: item.duration || 0,
         startUrl: item.startUrl || null,
+        testCase: extractScenarioTestCase(item),
       }));
     if (Array.isArray(queueList)) {
       state.queue = queueList
@@ -141,6 +215,14 @@ const scenarioSummary = (scenario) => ({
   createdAt: scenario.createdAt,
   duration: scenario.duration,
   eventCount: scenario.events.length,
+  testCase: scenario.testCase
+    ? {
+        id: scenario.testCase.id,
+        name: scenario.testCase.name || null,
+        projectName: scenario.testCase.projectName || null,
+        workName: scenario.testCase.workName || null,
+      }
+    : null,
 });
 
 const cloneEvent = (event) => ({
@@ -2042,20 +2124,27 @@ app.post('/api/replay/last', async (req, res) => {
 
 app.post('/api/scenarios/save', async (req, res) => {
   const name = String(req.body?.name || '').trim();
+  const testCaseId = String(req.body?.testCaseId || '').trim();
   if (!state.lastRecording) return res.status(404).json({ error: 'Nenhuma gravação finalizada.' });
 
-  const scenario = {
-    id: generateId('scn'),
-    name: name || `Cenário ${state.savedScenarios.length + 1}`,
-    createdAt: nowIso(),
-    events: [...state.lastRecording.events],
-    duration: state.lastRecording.duration,
-    startUrl: state.lastRecording.startUrl,
-  };
-  state.savedScenarios.push(scenario);
-  saveScenarios();
-  broadcastState();
-  return res.json({ ok: true });
+  try {
+    const testCase = testCaseId ? await fetchTestCaseFromSalesforce(testCaseId) : null;
+    const scenario = {
+      id: generateId('scn'),
+      name: name || testCase?.name || `Cenário ${state.savedScenarios.length + 1}`,
+      createdAt: nowIso(),
+      events: [...state.lastRecording.events],
+      duration: state.lastRecording.duration,
+      startUrl: state.lastRecording.startUrl,
+      testCase,
+    };
+    state.savedScenarios.push(scenario);
+    saveScenarios();
+    broadcastState();
+    return res.json({ ok: true, scenario: scenarioSummary(scenario) });
+  } catch (error) {
+    return res.status(Number(error.statusCode) || 500).json({ error: error.message });
+  }
 });
 
 app.get('/api/scenarios/:id', async (req, res) => {
@@ -2141,6 +2230,7 @@ app.post('/api/scenarios/:id/duplicate', async (req, res) => {
     events: cloneEvents(scenario.events),
     duration: scenario.duration,
     startUrl: scenario.startUrl,
+    testCase: scenario.testCase ? { ...scenario.testCase } : null,
   };
   state.savedScenarios.push(copy);
   saveScenarios();
@@ -2210,6 +2300,7 @@ app.post('/api/scenarios/import', async (req, res) => {
       events: item.events || [],
       duration: item.duration || 0,
       startUrl: item.startUrl || null,
+      testCase: extractScenarioTestCase(item),
     }));
   state.queue = [];
   state.queueCursor = 0;

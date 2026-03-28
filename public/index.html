@@ -109,6 +109,11 @@
           <p class="card-desc">Versione cenários por nome para reutilização em ciclos de qualidade.</p>
           <div class="input-row">
             <input id="scenarioName" type="text" placeholder="Nome do cenário" />
+            <input
+              id="scenarioTestCaseId"
+              type="text"
+              placeholder="ID do caso de teste Salesforce (opcional)"
+            />
             <button id="saveScenarioBtn">Salvar</button>
           </div>
           <div class="button-row">
@@ -116,68 +121,119 @@
             <button id="importScenariosBtn">Importar cenários</button>
             <input id="importScenariosInput" type="file" accept="application/json" hidden />
           </div>
-          <p class="hint">O cenário copia a última gravação encerrada.</p>
+          <p class="hint">
+            O cenário copia a última gravação encerrada. Ao informar o ID, o nome do caso, projeto e
+            work são buscados automaticamente no Salesforce.
+          </p>
         </div>
       </section>
 
-      <section class="grid">
-        <details class="card list-card card-wide accordion-card">
-          <summary class="card-header accordion-toggle">
-            <h2>Ações capturadas</h2>
-            <span class="chip" id="actionsHint">Live</span>
-          </summary>
-          <div class="accordion-body">
-            <div id="eventsList" class="list"></div>
-          </div>
-        </details>
+      <div class="workspace-tabs" role="tablist" aria-label="Guias do workspace">
+        <button
+          id="workspaceTabMain"
+          class="workspace-tab active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="workspacePanelMain"
+          data-workspace-tab="main"
+        >
+          Operação
+        </button>
+        <button
+          id="workspaceTabScenarios"
+          class="workspace-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="workspacePanelScenarios"
+          data-workspace-tab="scenarios"
+        >
+          Cenários salvos
+        </button>
+      </div>
 
-        <details class="card list-card card-wide accordion-card">
-          <summary class="card-header accordion-toggle">
-            <h2>Log de Timing</h2>
-            <span class="chip">Replay</span>
-          </summary>
-          <div class="accordion-body">
-            <div id="replayLogList" class="list"></div>
-          </div>
-        </details>
+      <section
+        id="workspacePanelMain"
+        class="workspace-panel active"
+        role="tabpanel"
+        aria-labelledby="workspaceTabMain"
+      >
+        <section class="grid">
+          <details class="card list-card card-wide accordion-card">
+            <summary class="card-header accordion-toggle">
+              <h2>Ações capturadas</h2>
+              <span class="chip" id="actionsHint">Live</span>
+            </summary>
+            <div class="accordion-body">
+              <div id="eventsList" class="list"></div>
+            </div>
+          </details>
 
-        <details class="card list-card card-wide accordion-card">
-          <summary class="card-header accordion-toggle">
+          <details class="card list-card card-wide accordion-card">
+            <summary class="card-header accordion-toggle">
+              <h2>Log de Timing</h2>
+              <span class="chip">Replay</span>
+            </summary>
+            <div class="accordion-body">
+              <div id="replayLogList" class="list"></div>
+            </div>
+          </details>
+
+          <details class="card list-card card-wide accordion-card">
+            <summary class="card-header accordion-toggle">
+              <h2>Fila de cenários</h2>
+              <span class="chip">Sequência</span>
+            </summary>
+            <div class="accordion-body">
+              <div class="button-row queue-controls">
+                <button id="queueRunBtn" class="primary">Executar fila</button>
+                <button id="queuePauseBtn">Pausar fila</button>
+                <button id="queueResumeBtn">Retomar fila</button>
+              </div>
+              <div id="queueList" class="list"></div>
+            </div>
+          </details>
+
+          <details class="card list-card card-wide accordion-card">
+            <summary class="card-header accordion-toggle">
+              <h2>Biblioteca de Capturas</h2>
+              <span class="chip">Vídeos</span>
+            </summary>
+            <div class="accordion-body">
+              <div class="button-row queue-controls">
+                <button id="refreshRecordingsBtn">Atualizar biblioteca</button>
+              </div>
+              <div id="recordingsList" class="list"></div>
+            </div>
+          </details>
+        </section>
+      </section>
+
+      <section
+        id="workspacePanelScenarios"
+        class="workspace-panel"
+        role="tabpanel"
+        aria-labelledby="workspaceTabScenarios"
+        hidden
+      >
+        <div class="card list-card card-wide scenario-tab-card">
+          <div class="card-header">
             <h2>Cenários salvos</h2>
             <span class="chip">Biblioteca</span>
-          </summary>
+          </div>
           <div class="accordion-body">
+            <div class="input-row scenario-filters">
+              <select id="savedScenarioProjectFilter">
+                <option value="">Todos os projetos</option>
+              </select>
+              <select id="savedScenarioWorkFilter">
+                <option value="">Todos os works</option>
+              </select>
+            </div>
             <div id="savedScenariosList" class="list"></div>
           </div>
-        </details>
-
-        <details class="card list-card card-wide accordion-card">
-          <summary class="card-header accordion-toggle">
-            <h2>Fila de cenários</h2>
-            <span class="chip">Sequência</span>
-          </summary>
-          <div class="accordion-body">
-            <div class="button-row queue-controls">
-              <button id="queueRunBtn" class="primary">Executar fila</button>
-              <button id="queuePauseBtn">Pausar fila</button>
-              <button id="queueResumeBtn">Retomar fila</button>
-            </div>
-            <div id="queueList" class="list"></div>
-          </div>
-        </details>
-
-        <details class="card list-card card-wide accordion-card">
-          <summary class="card-header accordion-toggle">
-            <h2>Biblioteca de Capturas</h2>
-            <span class="chip">Vídeos</span>
-          </summary>
-          <div class="accordion-body">
-            <div class="button-row queue-controls">
-              <button id="refreshRecordingsBtn">Atualizar biblioteca</button>
-            </div>
-            <div id="recordingsList" class="list"></div>
-          </div>
-        </details>
+        </div>
       </section>
 
       <div class="modal hidden" id="scenarioModal" aria-hidden="true">

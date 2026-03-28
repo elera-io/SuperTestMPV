@@ -30,6 +30,12 @@ const scenarioInputsSave = document.getElementById('scenarioInputsSave');
 
 const urlInput = document.getElementById('urlInput');
 const scenarioNameInput = document.getElementById('scenarioName');
+const scenarioTestCaseIdInput = document.getElementById('scenarioTestCaseId');
+const savedScenarioProjectFilter = document.getElementById('savedScenarioProjectFilter');
+const savedScenarioWorkFilter = document.getElementById('savedScenarioWorkFilter');
+const workspaceTabButtons = document.querySelectorAll('[data-workspace-tab]');
+const workspacePanelMain = document.getElementById('workspacePanelMain');
+const workspacePanelScenarios = document.getElementById('workspacePanelScenarios');
 const eventsList = document.getElementById('eventsList');
 const replayLogList = document.getElementById('replayLogList');
 const savedScenariosList = document.getElementById('savedScenariosList');
@@ -55,6 +61,10 @@ const state = {
 };
 
 let currentScenarioDetails = null;
+const workspacePanels = {
+  main: workspacePanelMain,
+  scenarios: workspacePanelScenarios,
+};
 
 const escapeHtml = (value) => {
   return String(value)
@@ -88,6 +98,57 @@ const formatEvent = (event) => {
     : '';
   const time = typeof event.t === 'number' ? `${(event.t / 1000).toFixed(2)}s` : '';
   return { title, detail, value, time };
+};
+const formatScenarioTestCaseMeta = (scenario) => {
+  const testCase = scenario?.testCase;
+  if (!testCase || !testCase.id) return '';
+  const parts = [`ID: ${testCase.id}`];
+  if (testCase.name) parts.push(`Caso: ${testCase.name}`);
+  if (testCase.projectName) parts.push(`Projeto: ${testCase.projectName}`);
+  if (testCase.workName) parts.push(`Work: ${testCase.workName}`);
+  return parts.join(' · ');
+};
+const scenarioProjectName = (scenario) => String(scenario?.testCase?.projectName || '').trim();
+const scenarioWorkName = (scenario) => String(scenario?.testCase?.workName || '').trim();
+const scenarioFilterOptions = (scenarios, resolver) => {
+  return [...new Set((scenarios || []).map(resolver).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'pt-BR', { sensitivity: 'base' })
+  );
+};
+const fillScenarioFilter = (selectEl, options, allLabel) => {
+  if (!selectEl) return;
+  const previous = selectEl.value;
+  selectEl.innerHTML = '';
+  const baseOption = document.createElement('option');
+  baseOption.value = '';
+  baseOption.textContent = allLabel;
+  selectEl.appendChild(baseOption);
+  options.forEach((value) => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    selectEl.appendChild(option);
+  });
+  if (previous && options.includes(previous)) {
+    selectEl.value = previous;
+  } else {
+    selectEl.value = '';
+  }
+};
+const syncScenarioFilters = () => {
+  const projects = scenarioFilterOptions(state.savedScenarios, scenarioProjectName);
+  const works = scenarioFilterOptions(state.savedScenarios, scenarioWorkName);
+  fillScenarioFilter(savedScenarioProjectFilter, projects, 'Todos os projetos');
+  fillScenarioFilter(savedScenarioWorkFilter, works, 'Todos os works');
+};
+const filteredSavedScenarios = () => {
+  const selectedProject = savedScenarioProjectFilter ? savedScenarioProjectFilter.value : '';
+  const selectedWork = savedScenarioWorkFilter ? savedScenarioWorkFilter.value : '';
+  return state.savedScenarios.filter((scenario) => {
+    if (selectedProject && scenarioProjectName(scenario) !== selectedProject) return false;
+    if (selectedWork && scenarioWorkName(scenario) !== selectedWork) return false;
+    return true;
+  });
 };
 
 const formatReplayLogEntry = (entry) => {
@@ -193,6 +254,22 @@ const formatReplayLogEntry = (entry) => {
     title: entry.type || 'Registro',
     detail: '',
   };
+};
+const setWorkspaceTab = (tabName) => {
+  const activeTab = tabName === 'scenarios' ? 'scenarios' : 'main';
+  Object.entries(workspacePanels).forEach(([name, panel]) => {
+    if (!panel) return;
+    const active = name === activeTab;
+    panel.classList.toggle('active', active);
+    panel.hidden = !active;
+  });
+
+  workspaceTabButtons.forEach((button) => {
+    const active = button.dataset.workspaceTab === activeTab;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-selected', active ? 'true' : 'false');
+    button.tabIndex = active ? 0 : -1;
+  });
 };
 
 const updateRecordVideoToggle = () => {
@@ -387,6 +464,7 @@ const renderReplayLog = () => {
 };
 
 const renderSavedScenarios = () => {
+  syncScenarioFilters();
   savedScenariosList.innerHTML = '';
   if (!state.savedScenarios.length) {
     const empty = document.createElement('div');
@@ -396,15 +474,26 @@ const renderSavedScenarios = () => {
     return;
   }
 
-  state.savedScenarios.forEach((scenario) => {
+  const scenarios = filteredSavedScenarios();
+  if (!scenarios.length) {
+    const empty = document.createElement('div');
+    empty.className = 'list-item';
+    empty.textContent = 'Nenhum cenário encontrado para o filtro selecionado.';
+    savedScenariosList.appendChild(empty);
+    return;
+  }
+
+  scenarios.forEach((scenario) => {
     const isExtendActive = state.extendScenario && state.extendScenario.id === scenario.id;
     const extendLabel = isExtendActive ? 'Cancelar extensão' : 'Estender';
     const extendDisabled = state.status === 'Recording' || state.status === 'Paused' || state.status === 'Replaying';
+    const testCaseMeta = formatScenarioTestCaseMeta(scenario);
     const item = document.createElement('div');
     item.className = 'list-item';
     item.innerHTML = `
-      <div class="title">${scenario.name}</div>
+      <div class="title">${escapeHtml(scenario.name)}</div>
       <div class="meta">${scenario.eventCount} eventos · ${formatDuration(scenario.duration)}</div>
+      ${testCaseMeta ? `<div class="meta">${escapeHtml(testCaseMeta)}</div>` : ''}
       <div class="scenario-actions">
         <button data-action="run" data-id="${scenario.id}">Executar</button>
         <button data-action="queue" data-id="${scenario.id}">Enviar à fila</button>
@@ -679,11 +768,13 @@ if (refreshRecordingsBtn) {
 
 saveScenarioBtn.addEventListener('click', async () => {
   const name = scenarioNameInput.value.trim();
+  const testCaseId = scenarioTestCaseIdInput ? scenarioTestCaseIdInput.value.trim() : '';
   await apiRequest('/api/scenarios/save', {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, testCaseId }),
   });
   scenarioNameInput.value = '';
+  if (scenarioTestCaseIdInput) scenarioTestCaseIdInput.value = '';
 });
 
 openUrlBtn.addEventListener('click', async () => {
@@ -788,6 +879,26 @@ queueList.addEventListener('click', async (event) => {
     await apiRequest(`/api/queue/${id}`, { method: 'DELETE' });
   }
 });
+
+if (savedScenarioProjectFilter) {
+  savedScenarioProjectFilter.addEventListener('change', () => {
+    renderSavedScenarios();
+  });
+}
+
+if (savedScenarioWorkFilter) {
+  savedScenarioWorkFilter.addEventListener('change', () => {
+    renderSavedScenarios();
+  });
+}
+
+if (workspaceTabButtons.length) {
+  workspaceTabButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      setWorkspaceTab(button.dataset.workspaceTab || 'main');
+    });
+  });
+}
 
 if (recordingsList) {
   recordingsList.addEventListener('click', async (event) => {
@@ -902,3 +1013,4 @@ ws.addEventListener('message', (event) => {
 });
 
 void loadRecordings();
+setWorkspaceTab('main');

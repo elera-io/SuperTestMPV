@@ -22805,7 +22805,8 @@
         }
       ],
       "duration": 62522.20000000298,
-      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ0000046Y1V0AU/view?c__empreendimentoId=a0WHZ000005Eutt2AC"
+      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ0000046Y1V0AU/view?c__empreendimentoId=a0WHZ000005Eutt2AC",
+      "testCase": null
     },
     {
       "id": "scn_6t1maq_mmxhm66f",
@@ -50900,7 +50901,8 @@
         }
       ],
       "duration": 76448.0000000028,
-      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ0000046Y1V0AU/view?c__empreendimentoId=a0WHZ000005Eutt2AC"
+      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ0000046Y1V0AU/view?c__empreendimentoId=a0WHZ000005Eutt2AC",
+      "testCase": null
     },
     {
       "id": "scn_tyd6sw_mmxxqacu",
@@ -63220,7 +63222,8 @@
         }
       ],
       "duration": 31302.199999999255,
-      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2"
+      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+      "testCase": null
     },
     {
       "id": "scn_ksl1zu_mmxxqiqz",
@@ -88156,7 +88159,8 @@
         }
       ],
       "duration": 50530.5,
-      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2"
+      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+      "testCase": null
     },
     {
       "id": "scn_vnwv5h_mnae6mic",
@@ -98727,7 +98731,8 @@
         }
       ],
       "duration": 36706.29999999993,
-      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2"
+      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+      "testCase": null
     },
     {
       "id": "scn_lrifxe_mnae6rm2",
@@ -115180,7 +115185,260 @@
         }
       ],
       "duration": 54940.49999999988,
-      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2"
+      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view?c__empreendimentoId=a0WHZ000002pNJB2A2",
+      "testCase": null
+    },
+    {
+      "id": "scn_ahlydo_mnah9r3z",
+      "name": "Teste",
+      "createdAt": "2026-03-28T15:21:14.111Z",
+      "events": [
+        {
+          "type": "click",
+          "selector": "body",
+          "selectors": [
+            "body"
+          ],
+          "shadowPath": [
+            {
+              "selector": "body",
+              "enterShadow": false
+            }
+          ],
+          "rect": {
+            "left": 8,
+            "top": 8,
+            "width": 1904,
+            "height": 974
+          },
+          "offset": {
+            "x": 426,
+            "y": 195
+          },
+          "text": "",
+          "x": 434,
+          "y": 203,
+          "button": 0,
+          "optionValue": null,
+          "optionLabel": null,
+          "listboxId": null,
+          "t": 2063.100000000559,
+          "url": "about:blank",
+          "framePath": []
+        }
+      ],
+      "duration": 2063.100000000559,
+      "startUrl": "about:blank",
+      "testCase": {
+        "id": "a0cbJ000004OEdqQAG",
+        "name": "Critérios de Existência",
+        "projectName": "GT - Escrituras",
+        "workName": null
+      }
+    },
+    {
+      "id": "scn_6b2uea_mnahmzlp",
+      "name": "Test 2",
+      "createdAt": "2026-03-28T15:31:31.645Z",
+      "events": [
+        {
+          "type": "click",
+          "selector": "#flexipage_tab4__item",
+          "selectors": [
+            "#flexipage_tab4__item",
+            "a[data-label=\"Aprovação Comercial\"]",
+            "[data-label=\"Aprovação Comercial\"]"
+          ],
+          "shadowPath": [
+            {
+              "selector": "one-record-home-flexipage2",
+              "enterShadow": true
+            },
+            {
+              "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+              "enterShadow": true
+            },
+            {
+              "selector": "flexipage-tabset2",
+              "enterShadow": true
+            },
+            {
+              "selector": "lightning-tabset.flexipage-tabset",
+              "enterShadow": true
+            },
+            {
+              "selector": "lightning-tab-bar",
+              "enterShadow": true
+            },
+            {
+              "selector": "#flexipage_tab4__item",
+              "enterShadow": false
+            }
+          ],
+          "rect": {
+            "left": 242.34375,
+            "top": 344.390625,
+            "width": 161.40625,
+            "height": 40
+          },
+          "offset": {
+            "x": 77.65625,
+            "y": 20.609375
+          },
+          "text": "Aprovação Comercial",
+          "x": 320,
+          "y": 365,
+          "button": 0,
+          "optionValue": null,
+          "optionLabel": null,
+          "listboxId": null,
+          "t": 3233.2000000001863,
+          "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view",
+          "framePath": []
+        },
+        {
+          "type": "click",
+          "selector": "#flexipage_tab7__item",
+          "selectors": [
+            "#flexipage_tab7__item",
+            "a[data-label=\"VPL Viabilidade\"]",
+            "[data-label=\"VPL Viabilidade\"]"
+          ],
+          "shadowPath": [
+            {
+              "selector": "one-record-home-flexipage2",
+              "enterShadow": true
+            },
+            {
+              "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+              "enterShadow": true
+            },
+            {
+              "selector": "flexipage-tabset2",
+              "enterShadow": true
+            },
+            {
+              "selector": "lightning-tabset.flexipage-tabset",
+              "enterShadow": true
+            },
+            {
+              "selector": "lightning-tab-bar",
+              "enterShadow": true
+            },
+            {
+              "selector": "#flexipage_tab7__item",
+              "enterShadow": false
+            }
+          ],
+          "rect": {
+            "left": 439.75,
+            "top": 344.390625,
+            "width": 118.328125,
+            "height": 40
+          },
+          "offset": {
+            "x": 60.25,
+            "y": 22.609375
+          },
+          "text": "VPL Viabilidade",
+          "x": 500,
+          "y": 367,
+          "button": 0,
+          "optionValue": null,
+          "optionLabel": null,
+          "listboxId": null,
+          "t": 3992.0999999996275,
+          "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view",
+          "framePath": []
+        },
+        {
+          "type": "click",
+          "selector": "#flexipage_tab5__item",
+          "selectors": [
+            "#flexipage_tab5__item",
+            "a[data-label=\"Documentos\"]",
+            "[data-label=\"Documentos\"]"
+          ],
+          "shadowPath": [
+            {
+              "selector": "one-record-home-flexipage2",
+              "enterShadow": true
+            },
+            {
+              "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+              "enterShadow": true
+            },
+            {
+              "selector": "flexipage-tabset2",
+              "enterShadow": true
+            },
+            {
+              "selector": "lightning-tabset.flexipage-tabset",
+              "enterShadow": true
+            },
+            {
+              "selector": "lightning-tab-bar",
+              "enterShadow": true
+            },
+            {
+              "selector": "#flexipage_tab5__item",
+              "enterShadow": false
+            }
+          ],
+          "rect": {
+            "left": 594.078125,
+            "top": 344.390625,
+            "width": 96.234375,
+            "height": 40
+          },
+          "offset": {
+            "x": 68.921875,
+            "y": 18.609375
+          },
+          "text": "Documentos",
+          "x": 663,
+          "y": 363,
+          "button": 0,
+          "optionValue": null,
+          "optionLabel": null,
+          "listboxId": null,
+          "t": 4782,
+          "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view",
+          "framePath": []
+        },
+        {
+          "type": "key",
+          "selector": "one-record-home-flexipage2",
+          "selectors": [
+            "one-record-home-flexipage2"
+          ],
+          "shadowPath": [
+            {
+              "selector": "one-record-home-flexipage2",
+              "enterShadow": false
+            }
+          ],
+          "key": "Meta",
+          "code": "MetaLeft",
+          "keyCode": 91,
+          "ctrlKey": false,
+          "shiftKey": false,
+          "altKey": false,
+          "metaKey": true,
+          "repeat": false,
+          "t": 5977.299999999814,
+          "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view",
+          "framePath": []
+        }
+      ],
+      "duration": 5977.299999999814,
+      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view",
+      "testCase": {
+        "id": "a0cbJ000004U8KPQA0",
+        "name": "Critérios de Elegibilidade",
+        "projectName": "GT - Escrituras",
+        "workName": "W-015632"
+      }
     }
   ],
   "queue": []

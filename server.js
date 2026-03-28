@@ -1222,6 +1222,65 @@ const ensureReplayCursor = async (page) => {
     };
   });
 };
+const showScenarioCompletionInPage = async (page, scenarioName) => {
+  if (!page || page.isClosed()) return;
+  const safeName = String(scenarioName || '').trim() || 'Cenário';
+  await page.evaluate((name) => {
+    const doc = document;
+    if (!doc) return;
+
+    const styleId = '__scenario-complete-style';
+    if (!doc.getElementById(styleId)) {
+      const style = doc.createElement('style');
+      style.id = styleId;
+      style.textContent = `
+        #__scenario-complete-toast {
+          position: fixed;
+          top: 18px;
+          right: 18px;
+          z-index: 2147483647;
+          max-width: min(460px, calc(100vw - 36px));
+          padding: 12px 14px;
+          border-radius: 12px;
+          border: 1px solid rgba(57, 215, 181, 0.75);
+          background: rgba(5, 26, 24, 0.9);
+          color: #d7fff6;
+          font-family: "IBM Plex Sans", system-ui, sans-serif;
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 1.35;
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+          opacity: 0;
+          transform: translateY(-8px);
+          transition: opacity 0.2s ease, transform 0.2s ease;
+          pointer-events: none;
+        }
+      `;
+      (doc.head || doc.documentElement).appendChild(style);
+    }
+
+    let toast = doc.getElementById('__scenario-complete-toast');
+    if (!toast) {
+      toast = doc.createElement('div');
+      toast.id = '__scenario-complete-toast';
+      (doc.body || doc.documentElement).appendChild(toast);
+    }
+
+    toast.textContent = `Cenário "${name}" concluído.`;
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateY(0)';
+
+    if (window.__scenarioCompleteToastTimer) {
+      clearTimeout(window.__scenarioCompleteToastTimer);
+    }
+    window.__scenarioCompleteToastTimer = setTimeout(() => {
+      const currentToast = document.getElementById('__scenario-complete-toast');
+      if (!currentToast) return;
+      currentToast.style.opacity = '0';
+      currentToast.style.transform = 'translateY(-8px)';
+    }, 5000);
+  }, safeName.slice(0, 120));
+};
 
 const moveCursor = async (page, x, y, pulse = false) => {
   await page.evaluate(
@@ -1741,6 +1800,8 @@ const replayRecording = async (recording, options = {}) => {
     .slice()
     .sort((a, b) => (typeof a.t === 'number' ? a.t : 0) - (typeof b.t === 'number' ? b.t : 0));
   const source = options.source || 'single';
+  const recordingName =
+    String(options.scenarioName || recording.name || '').trim() || null;
   const playbackStart = monotonicNow();
   const recordVideo = asBoolean(options.recordVideo);
   let screenRecorder = null;
@@ -1757,7 +1818,7 @@ const replayRecording = async (recording, options = {}) => {
     stage: 'start',
     source,
     recordingId: recording.id || null,
-    recordingName: recording.name || null,
+    recordingName,
     totalEvents: events.length,
   });
 
@@ -1825,7 +1886,6 @@ const replayRecording = async (recording, options = {}) => {
           appliedOverrides: new Set(),
         }
       : null;
-    let lastUrl = startUrl || (await page.url());
     let previousEventTime = 0;
 
     for (let index = 0; index < events.length; index += 1) {
@@ -1855,20 +1915,6 @@ const replayRecording = async (recording, options = {}) => {
 
       const actionStart = monotonicNow();
       let navigationMs = 0;
-
-      if (!overrideUrl && event.url && event.url !== lastUrl) {
-        const navigationStart = monotonicNow();
-        await page.goto(event.url, { waitUntil: 'domcontentloaded' });
-        await ensureReplayCursor(page);
-        navigationMs = roundMs(monotonicNow() - navigationStart);
-        lastUrl = event.url;
-        pushReplayLog({
-          type: 'navigation',
-          ...eventMeta,
-          url: event.url,
-          durationMs: navigationMs,
-        });
-      }
 
       const executionStart = monotonicNow();
       await performEvent(page, event, overrideContext);
@@ -1922,8 +1968,15 @@ const replayRecording = async (recording, options = {}) => {
       type: 'session',
       stage: 'end',
       source,
+      recordingId: recording.id || null,
+      recordingName,
       totalMs: roundMs(monotonicNow() - playbackStart),
     });
+    try {
+      await runOnPages((item) => showScenarioCompletionInPage(item, recordingName));
+    } catch (error) {
+      // ignore toast rendering errors in the browser page
+    }
     broadcastState();
   }
 };

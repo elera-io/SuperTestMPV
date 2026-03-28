@@ -257,6 +257,20 @@ h2 {
   gap: 12px;
 }
 
+.scenario-completion-banner {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(57, 215, 181, 0.55);
+  background: rgba(57, 215, 181, 0.18);
+  color: #d6fff5;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.scenario-completion-banner.hidden {
+  display: none;
+}
+
 .workspace-tabs {
   display: flex;
   flex-wrap: wrap;

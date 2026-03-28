@@ -1,5 +1,13 @@
-2026/03/28-12:20:59.635 2677e Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Local Storage/leveldb/MANIFEST-000001
-2026/03/28-12:20:59.637 2677e Recovering log #4
-2026/03/28-12:20:59.637 2677e Level-0 table #7: started
-2026/03/28-12:20:59.642 2677e Level-0 table #7: 12235 bytes OK
-2026/03/28-12:20:59.650 2677e Delete type=0 #4
+2026/03/28-12:45:01.707 32003 Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Local Storage/leveldb/MANIFEST-000001
+2026/03/28-12:45:01.709 32003 Recovering log #14
+2026/03/28-12:45:01.709 32003 Level-0 table #16: started
+2026/03/28-12:45:01.714 32003 Level-0 table #16: 14126 bytes OK
+2026/03/28-12:45:01.722 32003 Delete type=0 #14
+2026/03/28-12:45:01.723 32007 Compacting 4@0 + 0@1 files
+2026/03/28-12:45:01.730 32007 Generated table #18@0: 12 keys, 13847 bytes
+2026/03/28-12:45:01.730 32007 Compacted 4@0 + 0@1 files => 13847 bytes
+2026/03/28-12:45:01.737 32007 compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/03/28-12:45:01.738 32007 Delete type=2 #16
+2026/03/28-12:45:01.738 32007 Delete type=2 #7
+2026/03/28-12:45:01.738 32007 Delete type=2 #13
+2026/03/28-12:45:01.738 32007 Delete type=2 #10

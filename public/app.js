@@ -33,6 +33,7 @@ const scenarioNameInput = document.getElementById('scenarioName');
 const scenarioTestCaseIdInput = document.getElementById('scenarioTestCaseId');
 const savedScenarioProjectFilter = document.getElementById('savedScenarioProjectFilter');
 const savedScenarioWorkFilter = document.getElementById('savedScenarioWorkFilter');
+const scenarioCompletionBanner = document.getElementById('scenarioCompletionBanner');
 const workspaceTabButtons = document.querySelectorAll('[data-workspace-tab]');
 const workspacePanelMain = document.getElementById('workspacePanelMain');
 const workspacePanelScenarios = document.getElementById('workspacePanelScenarios');
@@ -61,6 +62,7 @@ const state = {
 };
 
 let currentScenarioDetails = null;
+let scenarioCompletionTimeout = null;
 const workspacePanels = {
   main: workspacePanelMain,
   scenarios: workspacePanelScenarios,
@@ -164,7 +166,9 @@ const formatReplayLogEntry = (entry) => {
       };
     }
     return {
-      title: 'Replay finalizado',
+      title: entry.recordingName
+        ? `Cenário concluído: ${entry.recordingName}`
+        : 'Replay finalizado',
       detail: `Tempo total: ${formatMs(entry.totalMs)}`,
     };
   }
@@ -270,6 +274,27 @@ const setWorkspaceTab = (tabName) => {
     button.setAttribute('aria-selected', active ? 'true' : 'false');
     button.tabIndex = active ? 0 : -1;
   });
+};
+const hideScenarioCompletionBanner = () => {
+  if (!scenarioCompletionBanner) return;
+  scenarioCompletionBanner.classList.add('hidden');
+  scenarioCompletionBanner.textContent = '';
+  if (scenarioCompletionTimeout) {
+    clearTimeout(scenarioCompletionTimeout);
+    scenarioCompletionTimeout = null;
+  }
+};
+const showScenarioCompletionBanner = (scenarioName) => {
+  if (!scenarioCompletionBanner) return;
+  const safeName = String(scenarioName || '').trim() || 'Cenário';
+  scenarioCompletionBanner.textContent = `Cenário "${safeName}" concluído.`;
+  scenarioCompletionBanner.classList.remove('hidden');
+  if (scenarioCompletionTimeout) {
+    clearTimeout(scenarioCompletionTimeout);
+  }
+  scenarioCompletionTimeout = setTimeout(() => {
+    hideScenarioCompletionBanner();
+  }, 8000);
 };
 
 const updateRecordVideoToggle = () => {
@@ -988,6 +1013,12 @@ ws.addEventListener('message', (event) => {
 
   if (message.type === 'replay-log') {
     state.replayLog = [...(state.replayLog || []), message.entry].slice(-300);
+    if (message.entry?.type === 'session' && message.entry?.stage === 'start') {
+      hideScenarioCompletionBanner();
+    }
+    if (message.entry?.type === 'session' && message.entry?.stage === 'end') {
+      showScenarioCompletionBanner(message.entry.recordingName);
+    }
     renderReplayLog();
     if (message.entry && message.entry.type === 'video' && message.entry.stage === 'saved') {
       void loadRecordings();

@@ -21,7 +21,8 @@ const SCENARIOS_FILE = path.join(DATA_DIR, 'scenarios.json');
 const RECORDINGS_DIR = path.join(DATA_DIR, 'recordings');
 const SALESFORCE_TARGET_ORG = process.env.SALESFORCE_TARGET_ORG || 'Elera';
 const SALESFORCE_ACCEPTANCE_OBJECT = 'agf__ADM_Acceptance_Criterion__c';
-const SALESFORCE_ACCEPTANCE_FIELDS = 'Id, Name, agf__Work__r.Project__r.Name, agf__Work__r.Name';
+const SALESFORCE_ACCEPTANCE_FIELDS =
+  'Id, Name, agf__Description__c, agf__Work__r.Project__r.Name, agf__Work__r.Name';
 const SALESFORCE_ID_PATTERN = /^[a-zA-Z0-9]{15}(?:[a-zA-Z0-9]{3})?$/;
 const SESSION_FILES = [
   path.join(PROFILE_DIR, 'Default', 'Current Session'),
@@ -69,6 +70,11 @@ const normalizeOptionalString = (value) => {
   const trimmed = value.trim();
   return trimmed || null;
 };
+const normalizeOptionalText = (value) => {
+  if (typeof value !== 'string') return null;
+  const normalized = value.replace(/\r\n/g, '\n');
+  return normalized.length ? normalized : null;
+};
 const extractScenarioTestCase = (item) => {
   const id = normalizeOptionalString(
     item?.testCase?.id || item?.testCase?.Id || item?.testCaseId
@@ -82,6 +88,12 @@ const extractScenarioTestCase = (item) => {
     ),
     workName: normalizeOptionalString(
       item?.testCase?.workName || item?.testCase?.work || item?.testCaseWorkName
+    ),
+    description: normalizeOptionalText(
+      item?.testCase?.description ||
+        item?.testCase?.Description ||
+        item?.testCase?.agf__Description__c ||
+        item?.testCaseDescription
     ),
   };
 };
@@ -117,6 +129,7 @@ const fetchTestCaseFromSalesforce = async (testCaseId) => {
       name: normalizeOptionalString(record.Name),
       projectName: normalizeOptionalString(record.agf__Work__r?.Project__r?.Name),
       workName: normalizeOptionalString(record.agf__Work__r?.Name),
+      description: normalizeOptionalText(record.agf__Description__c),
     };
   } catch (error) {
     if (error.statusCode) throw error;
@@ -129,6 +142,99 @@ const fetchTestCaseFromSalesforce = async (testCaseId) => {
     wrappedError.statusCode = error.code === 'ENOENT' ? 500 : 502;
     throw wrappedError;
   }
+};
+const getSalesforceConnection = async () => {
+  try {
+    const { stdout } = await execFileAsync(
+      'sf',
+      ['org', 'display', '--target-org', SALESFORCE_TARGET_ORG, '--verbose', '--json'],
+      { maxBuffer: 1024 * 1024 }
+    );
+    const payload = JSON.parse(stdout || '{}');
+    const result = payload?.result || {};
+    const accessToken = normalizeOptionalString(result.accessToken);
+    const instanceUrl = normalizeOptionalString(result.instanceUrl);
+    const apiVersion = normalizeOptionalString(result.apiVersion) || '60.0';
+    if (!accessToken || !instanceUrl) {
+      const error = new Error('Não foi possível obter a sessão ativa do Salesforce.');
+      error.statusCode = 502;
+      throw error;
+    }
+    return {
+      accessToken,
+      instanceUrl: instanceUrl.replace(/\/+$/, ''),
+      apiVersion,
+    };
+  } catch (error) {
+    if (error.statusCode) throw error;
+    const detail = normalizeOptionalString(error.stderr) || normalizeOptionalString(error.message) || 'Erro desconhecido.';
+    const wrappedError = new Error(
+      `Falha ao obter a sessão Salesforce (${SALESFORCE_TARGET_ORG}): ${detail}`
+    );
+    wrappedError.statusCode = error.code === 'ENOENT' ? 500 : 502;
+    throw wrappedError;
+  }
+};
+const updateAcceptanceCriterionDescription = async (testCaseId, description) => {
+  if (!SALESFORCE_ID_PATTERN.test(testCaseId)) {
+    const error = new Error('ID do caso de teste inválido. Use um ID Salesforce com 15 ou 18 caracteres.');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const { accessToken, instanceUrl, apiVersion } = await getSalesforceConnection();
+  const endpoint = `${instanceUrl}/services/data/v${apiVersion}/sobjects/${encodeURIComponent(
+    SALESFORCE_ACCEPTANCE_OBJECT
+  )}/${encodeURIComponent(testCaseId)}`;
+  const nextDescription = typeof description === 'string' ? description.replace(/\r\n/g, '\n') : '';
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ agf__Description__c: nextDescription }),
+    });
+
+    if (response.ok) return normalizeOptionalText(nextDescription);
+
+    const payload = await response.json().catch(() => null);
+    let detail = null;
+    if (Array.isArray(payload)) {
+      detail = payload
+        .map((item) => normalizeOptionalString(item?.message))
+        .filter(Boolean)
+        .join(' | ');
+    } else if (payload && typeof payload === 'object') {
+      detail = normalizeOptionalString(payload.message) || normalizeOptionalString(payload.error);
+    }
+
+    const error = new Error(
+      `Falha ao atualizar a descrição no Salesforce para o caso ${testCaseId}: ${
+        detail || `HTTP ${response.status}`
+      }`
+    );
+    error.statusCode = response.status >= 500 ? 502 : response.status;
+    throw error;
+  } catch (error) {
+    if (error.statusCode) throw error;
+    const detail = normalizeOptionalString(error.message) || 'Erro desconhecido.';
+    const wrappedError = new Error(
+      `Falha ao atualizar a descrição no Salesforce para o caso ${testCaseId}: ${detail}`
+    );
+    wrappedError.statusCode = 502;
+    throw wrappedError;
+  }
+};
+const syncTestCaseDescription = (testCaseId, description) => {
+  const normalizedDescription = normalizeOptionalText(description);
+  state.savedScenarios.forEach((scenario) => {
+    if (!scenario?.testCase || scenario.testCase.id !== testCaseId) return;
+    scenario.testCase.description = normalizedDescription;
+  });
+  return normalizedDescription;
 };
 
 const loadScenarios = () => {
@@ -221,6 +327,7 @@ const scenarioSummary = (scenario) => ({
         name: scenario.testCase.name || null,
         projectName: scenario.testCase.projectName || null,
         workName: scenario.testCase.workName || null,
+        description: scenario.testCase.description || null,
       }
     : null,
 });
@@ -2229,6 +2336,37 @@ app.post('/api/scenarios/:id/inputs', async (req, res) => {
   saveScenarios();
   broadcastState();
   return res.json({ ok: true });
+});
+
+app.post('/api/scenarios/:id/test-case/description', async (req, res) => {
+  const scenario = state.savedScenarios.find((item) => item.id === req.params.id);
+  if (!scenario) return res.status(404).json({ error: 'Cenário não encontrado.' });
+  const testCaseId = normalizeOptionalString(scenario?.testCase?.id);
+  if (!testCaseId) {
+    return res.status(400).json({ error: 'Este cenário não possui caso de teste Salesforce vinculado.' });
+  }
+
+  if (!Object.prototype.hasOwnProperty.call(req.body || {}, 'description')) {
+    return res.status(400).json({ error: 'Informe o campo "description".' });
+  }
+
+  const description = typeof req.body?.description === 'string' ? req.body.description : '';
+
+  try {
+    const normalizedDescription = await updateAcceptanceCriterionDescription(testCaseId, description);
+    syncTestCaseDescription(testCaseId, normalizedDescription);
+    saveScenarios();
+    broadcastState();
+    return res.json({
+      ok: true,
+      testCase: {
+        ...(scenario.testCase || { id: testCaseId }),
+        description: normalizedDescription,
+      },
+    });
+  } catch (error) {
+    return res.status(Number(error.statusCode) || 500).json({ error: error.message });
+  }
 });
 
 app.post('/api/scenarios/:id/move', async (req, res) => {

@@ -432,13 +432,15 @@ button.danger {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
+textarea:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
 input,
-select {
+select,
+textarea {
   flex: 1;
   min-width: 210px;
   border-radius: var(--radius-field);
@@ -456,6 +458,14 @@ input::placeholder {
 select option {
   background: #102238;
   color: var(--text-main);
+}
+
+textarea {
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.45;
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
 }
 
 .scenario-filters {
@@ -570,11 +580,35 @@ select option {
 }
 
 .modal-body {
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: grid;
+  gap: 10px;
 }
 
 .modal-body .list {
   max-height: 52vh;
+}
+
+.description-accordion {
+  margin-bottom: 2px;
+}
+
+.description-accordion .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.79rem;
+}
+
+.description-status {
+  min-height: 18px;
+}
+
+.description-status.success {
+  color: #adffe7;
+}
+
+.description-status.error {
+  color: #ffd6d1;
 }
 
 .modal-actions {

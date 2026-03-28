@@ -1,17 +1,12 @@
-2026/03/28-12:45:43.943 325f8 Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000156
-2026/03/28-12:45:43.943 325f8 Recovering log #219
-2026/03/28-12:45:43.948 325f8 Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/000219.log 
-2026/03/28-12:45:45.725 325fa Level-0 table #225: started
-2026/03/28-12:45:45.760 325fa Level-0 table #225: 1882054 bytes OK
-2026/03/28-12:45:45.776 325fa Delete type=0 #219
-2026/03/28-12:46:38.237 325fa Compacting 1@1 + 2@2 files
-2026/03/28-12:46:38.267 325fa Generated table #226@1: 1527 keys, 2952058 bytes
-2026/03/28-12:46:38.289 325fa Generated table #227@1: 2608 keys, 2665317 bytes
-2026/03/28-12:46:38.289 325fa Compacted 1@1 + 2@2 files => 5617375 bytes
-2026/03/28-12:46:38.298 325fa compacted to: files[ 0 0 2 0 0 0 0 ]
-2026/03/28-12:46:38.298 325fa Delete type=2 #222
-2026/03/28-12:46:38.299 325fa Delete type=2 #221
-2026/03/28-12:46:38.299 325fa Delete type=2 #225
-2026/03/28-12:47:23.571 325f8 Level-0 table #229: started
-2026/03/28-12:47:23.587 325f8 Level-0 table #229: 2098196 bytes OK
-2026/03/28-12:47:23.597 325f8 Delete type=0 #224
+2026/03/28-13:15:51.399 4050b Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/MANIFEST-000156
+2026/03/28-13:15:51.399 4050b Recovering log #228
+2026/03/28-13:15:51.400 4050b Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/IndexedDB/https_gruponortis--uatonda2.sandbox.lightning.force.com_0.indexeddb.leveldb/000228.log 
+2026/03/28-13:15:52.025 4050b Compacting 1@1 + 2@2 files
+2026/03/28-13:15:52.076 4050b Generated table #231@1: 1390 keys, 2846264 bytes
+2026/03/28-13:15:52.115 4050b Generated table #232@1: 1766 keys, 3169144 bytes
+2026/03/28-13:15:52.125 4050b Generated table #233@1: 1134 keys, 169174 bytes
+2026/03/28-13:15:52.126 4050b Compacted 1@1 + 2@2 files => 6184582 bytes
+2026/03/28-13:15:52.141 4050b compacted to: files[ 0 0 3 0 0 0 0 ]
+2026/03/28-13:15:52.142 4050b Delete type=2 #229
+2026/03/28-13:15:52.142 4050b Delete type=2 #227
+2026/03/28-13:15:52.142 4050b Delete type=2 #226

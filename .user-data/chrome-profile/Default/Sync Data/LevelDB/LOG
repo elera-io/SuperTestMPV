@@ -1,3 +1,3 @@
-2026/03/28-12:45:43.442 325fa Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Sync Data/LevelDB/MANIFEST-000001
-2026/03/28-12:45:43.443 325fa Recovering log #3
-2026/03/28-12:45:43.443 325fa Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Sync Data/LevelDB/000003.log 
+2026/03/28-13:15:50.606 40515 Reusing MANIFEST /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Sync Data/LevelDB/MANIFEST-000001
+2026/03/28-13:15:50.614 40515 Recovering log #3
+2026/03/28-13:15:50.614 40515 Reusing old log /Volumes/Elera/SuperTestMPV/.user-data/chrome-profile/Default/Sync Data/LevelDB/000003.log 

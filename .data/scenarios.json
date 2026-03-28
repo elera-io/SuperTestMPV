@@ -115233,7 +115233,8 @@
         "id": "a0cbJ000004OEdqQAG",
         "name": "Critérios de Existência",
         "projectName": "GT - Escrituras",
-        "workName": null
+        "workName": null,
+        "description": "Não deve existir outro caso pai ativo na escrituração relacionado à mesma oportunidade. 2"
       }
     },
     {
@@ -115437,7 +115438,8 @@
         "id": "a0cbJ000004U8KPQA0",
         "name": "Critérios de Elegibilidade",
         "projectName": "GT - Escrituras",
-        "workName": "W-015632"
+        "workName": "W-015632",
+        "description": null
       }
     },
     {
@@ -116754,7 +116756,8 @@
         "id": "a0cbJ000004U8KPQA0",
         "name": "Critérios de Elegibilidade",
         "projectName": "GT - Escrituras",
-        "workName": "W-015632"
+        "workName": "W-015632",
+        "description": null
       }
     },
     {
@@ -116958,7 +116961,8 @@
         "id": "a0cbJ000004U8KPQA0",
         "name": "Critérios de Elegibilidade",
         "projectName": "GT - Escrituras",
-        "workName": "W-015632"
+        "workName": "W-015632",
+        "description": null
       }
     },
     {
@@ -117539,7 +117543,8 @@
         "id": "a0cbJ000004OEdqQAG",
         "name": "Critérios de Existência",
         "projectName": "GT - Escrituras",
-        "workName": "W-014659"
+        "workName": "W-014659",
+        "description": "Não deve existir outro caso pai ativo na escrituração relacionado à mesma oportunidade. 2"
       }
     },
     {
@@ -121950,7 +121955,103 @@
         "id": "a0cbJ000004OEdqQAG",
         "name": "Critérios de Existência",
         "projectName": "GT - Escrituras",
-        "workName": "W-014659"
+        "workName": "W-014659",
+        "description": "Não deve existir outro caso pai ativo na escrituração relacionado à mesma oportunidade. 2"
+      }
+    },
+    {
+      "id": "scn_8bwma7_mnaj8e4j",
+      "name": "test 4",
+      "createdAt": "2026-03-28T16:16:09.859Z",
+      "events": [
+        {
+          "type": "click",
+          "selector": "#flexipage_tab4__item",
+          "selectors": [
+            "#flexipage_tab4__item",
+            "a[data-label=\"Aprovação Comercial\"]",
+            "[data-label=\"Aprovação Comercial\"]"
+          ],
+          "shadowPath": [
+            {
+              "selector": "one-record-home-flexipage2",
+              "enterShadow": true
+            },
+            {
+              "selector": "forcegenerated-flexipage_cotacaonortis_quote__view_js___lmt___1773319502000.forcegenerated-flexipage-module",
+              "enterShadow": true
+            },
+            {
+              "selector": "flexipage-tabset2",
+              "enterShadow": true
+            },
+            {
+              "selector": "lightning-tabset.flexipage-tabset",
+              "enterShadow": true
+            },
+            {
+              "selector": "lightning-tab-bar",
+              "enterShadow": true
+            },
+            {
+              "selector": "#flexipage_tab4__item",
+              "enterShadow": false
+            }
+          ],
+          "rect": {
+            "left": 242.34375,
+            "top": 344.390625,
+            "width": 161.40625,
+            "height": 40
+          },
+          "offset": {
+            "x": 152.65625,
+            "y": 3.609375
+          },
+          "text": "Aprovação Comercial",
+          "x": 395,
+          "y": 348,
+          "button": 0,
+          "optionValue": null,
+          "optionLabel": null,
+          "listboxId": null,
+          "t": 2151.899999999441,
+          "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view",
+          "framePath": []
+        },
+        {
+          "type": "key",
+          "selector": "one-record-home-flexipage2",
+          "selectors": [
+            "one-record-home-flexipage2"
+          ],
+          "shadowPath": [
+            {
+              "selector": "one-record-home-flexipage2",
+              "enterShadow": false
+            }
+          ],
+          "key": "Meta",
+          "code": "MetaLeft",
+          "keyCode": 91,
+          "ctrlKey": false,
+          "shiftKey": false,
+          "altKey": false,
+          "metaKey": true,
+          "repeat": false,
+          "t": 2257.5999999996275,
+          "url": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view",
+          "framePath": []
+        }
+      ],
+      "duration": 2257.5999999996275,
+      "startUrl": "https://gruponortis--uatonda2.sandbox.lightning.force.com/lightning/r/Quote/0Q0HZ000003bV370AE/view",
+      "testCase": {
+        "id": "a0cbJ000004OEdqQAG",
+        "name": "Critérios de Existência",
+        "projectName": "GT - Escrituras",
+        "workName": "W-014659",
+        "description": "Não deve existir outro caso pai ativo na escrituração relacionado à mesma oportunidade. 2"
       }
     }
   ],

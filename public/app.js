@@ -27,6 +27,10 @@ const scenarioModalTitle = document.getElementById('scenarioModalTitle');
 const scenarioModalClose = document.getElementById('scenarioModalClose');
 const scenarioInputsList = document.getElementById('scenarioInputsList');
 const scenarioInputsSave = document.getElementById('scenarioInputsSave');
+const scenarioDescriptionAccordion = document.getElementById('scenarioDescriptionAccordion');
+const scenarioDescriptionInput = document.getElementById('scenarioDescriptionInput');
+const scenarioDescriptionSave = document.getElementById('scenarioDescriptionSave');
+const scenarioDescriptionStatus = document.getElementById('scenarioDescriptionStatus');
 
 const urlInput = document.getElementById('urlInput');
 const scenarioNameInput = document.getElementById('scenarioName');
@@ -109,6 +113,33 @@ const formatScenarioTestCaseMeta = (scenario) => {
   if (testCase.projectName) parts.push(`Projeto: ${testCase.projectName}`);
   if (testCase.workName) parts.push(`Work: ${testCase.workName}`);
   return parts.join(' · ');
+};
+const setScenarioDescriptionStatus = (message, tone = '') => {
+  if (!scenarioDescriptionStatus) return;
+  scenarioDescriptionStatus.textContent = message || '';
+  scenarioDescriptionStatus.className = 'hint description-status';
+  if (tone === 'success' || tone === 'error') {
+    scenarioDescriptionStatus.classList.add(tone);
+  }
+};
+const renderScenarioDescription = (scenario) => {
+  if (!scenarioDescriptionAccordion || !scenarioDescriptionInput || !scenarioDescriptionSave) return;
+  const testCase = scenario?.testCase;
+  const hasTestCase = Boolean(testCase && testCase.id);
+  scenarioDescriptionAccordion.hidden = !hasTestCase;
+  if (!hasTestCase) {
+    scenarioDescriptionAccordion.open = false;
+    scenarioDescriptionInput.value = '';
+    scenarioDescriptionInput.disabled = false;
+    scenarioDescriptionSave.disabled = false;
+    setScenarioDescriptionStatus('');
+    return;
+  }
+
+  scenarioDescriptionInput.value = typeof testCase.description === 'string' ? testCase.description : '';
+  scenarioDescriptionInput.disabled = false;
+  scenarioDescriptionSave.disabled = false;
+  setScenarioDescriptionStatus('');
 };
 const scenarioProjectName = (scenario) => String(scenario?.testCase?.projectName || '').trim();
 const scenarioWorkName = (scenario) => String(scenario?.testCase?.workName || '').trim();
@@ -429,6 +460,7 @@ const openScenarioDetails = async (id) => {
   if (scenarioModalTitle) {
     scenarioModalTitle.textContent = `Detalhes do cenário: ${scenario.name}`;
   }
+  renderScenarioDescription(scenario);
   renderScenarioInputs(scenario);
   scenarioModal.classList.remove('hidden');
   scenarioModal.setAttribute('aria-hidden', 'false');
@@ -439,6 +471,7 @@ const closeScenarioDetails = () => {
   scenarioModal.classList.add('hidden');
   scenarioModal.setAttribute('aria-hidden', 'true');
   currentScenarioDetails = null;
+  renderScenarioDescription(null);
   if (scenarioInputsList) scenarioInputsList.innerHTML = '';
 };
 
@@ -988,6 +1021,49 @@ if (scenarioInputsSave) {
       body: JSON.stringify({ updates }),
     });
     closeScenarioDetails();
+  });
+}
+
+if (scenarioDescriptionSave) {
+  scenarioDescriptionSave.addEventListener('click', async () => {
+    if (!currentScenarioDetails?.id || !currentScenarioDetails?.testCase?.id) return;
+    const description = scenarioDescriptionInput ? scenarioDescriptionInput.value : '';
+    setScenarioDescriptionStatus('Atualizando descrição no Salesforce...');
+    scenarioDescriptionSave.disabled = true;
+    if (scenarioDescriptionInput) scenarioDescriptionInput.disabled = true;
+
+    try {
+      const response = await apiRequest(
+        `/api/scenarios/${currentScenarioDetails.id}/test-case/description`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ description }),
+        }
+      );
+      const payload = await response.json().catch(() => ({}));
+      const returnedTestCase = payload?.testCase && typeof payload.testCase === 'object' ? payload.testCase : {};
+      const hasDescription = Object.prototype.hasOwnProperty.call(returnedTestCase, 'description');
+      const descriptionValue = hasDescription
+        ? returnedTestCase.description ?? ''
+        : description;
+
+      currentScenarioDetails = {
+        ...currentScenarioDetails,
+        testCase: {
+          ...(currentScenarioDetails.testCase || {}),
+          ...returnedTestCase,
+          description: descriptionValue || null,
+        },
+      };
+
+      if (scenarioDescriptionInput) scenarioDescriptionInput.value = descriptionValue;
+      setScenarioDescriptionStatus('Descrição atualizada com sucesso.', 'success');
+    } catch (error) {
+      setScenarioDescriptionStatus(error.message || 'Falha ao atualizar descrição.', 'error');
+    } finally {
+      scenarioDescriptionSave.disabled = false;
+      if (scenarioDescriptionInput) scenarioDescriptionInput.disabled = false;
+    }
   });
 }
 

@@ -249,6 +249,26 @@
             <button id="scenarioModalClose">Fechar</button>
           </div>
           <div class="modal-body">
+            <details id="scenarioDescriptionAccordion" class="list-item accordion-card description-accordion" hidden>
+              <summary class="card-header accordion-toggle">
+                <h2>Descrição do critério de aceite</h2>
+                <span class="chip">Salesforce</span>
+              </summary>
+              <div class="accordion-body">
+                <p class="hint">Campo <span class="mono">agf__Description__c</span> do critério de aceite.</p>
+                <textarea
+                  id="scenarioDescriptionInput"
+                  rows="7"
+                  placeholder="Descrição do critério de aceite"
+                ></textarea>
+                <div class="button-row">
+                  <button id="scenarioDescriptionSave" class="primary" type="button">
+                    Atualizar descrição
+                  </button>
+                </div>
+                <p id="scenarioDescriptionStatus" class="hint description-status"></p>
+              </div>
+            </details>
             <div id="scenarioInputsList" class="list"></div>
           </div>
           <div class="modal-actions">
